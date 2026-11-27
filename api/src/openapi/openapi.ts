@@ -126,7 +126,7 @@ export function buildOpenApiDocument() {
         post: {
           summary: "Creates a registration, or adds to the bowler's existing one.",
           description:
-            'When the bowler is already registered in the tournament, the squads and sweepers are added to that registration and the answer is the same 201. A payment code already on file is a retry: the answer is 201 with the registration that holds it. Failed checks answer 400; a tournament, division, or registration that does not exist answers 500.',
+            'Send only the squads and sweepers the bowler is adding now. The API looks up the bowler by USBC ID in this tournament. If a registration exists, the squads and sweepers are added to it; if not, one is created. Either way the answer is 201 with the registration id and a Location header. A squad or sweeper the bowler already holds is refused with 400 "The specified squads are already registered." This route never removes a squad or sweeper. A payment code already on file is a retry: the answer is 201 with the registration that holds it. Failed checks answer 400; an unknown tournament or division, or a duplicate USBC ID, answers 500.',
           operationId: 'createRegistration',
           security: protectedByKey,
           requestBody: { required: true, content: json(input(createRegistrationRequestSchema)) },
@@ -151,7 +151,8 @@ export function buildOpenApiDocument() {
       '/v1/registrations/{id}': {
         get: {
           summary: 'Gets a registration.',
-          description: 'Payments and the social security number are never returned.',
+          description:
+            'Returns the bowler, division, and the squads and sweepers the bowler holds. Use the squad and sweeper ids from this answer as the full list in a PATCH. Payments and the social security number are never returned.',
           operationId: 'getRegistration',
           security: protectedByKey,
           parameters: [idParameter],
@@ -168,7 +169,7 @@ export function buildOpenApiDocument() {
         patch: {
           summary: 'Changes a registration.',
           description:
-            'Send only what changes. `squadIds` and `sweeperIds` replace the stored lists; a list left out stays. A request without a real payment (not Manual, amount above 0) also cannot leave the registration with no squad, drop a complete squad or sweeper, or change the division once the bowler has scores. A payment code already on file is a retry: the answer is 204 and nothing changes. Failed checks answer 400; an unknown registration answers 500.',
+            'Send the full list of squad ids and sweeper ids the bowler should hold after the change, not just the new ones. `squadIds` and `sweeperIds` replace the stored lists; a list left out stays as it is. Any squad or sweeper left out is removed. A removed squad or sweeper with scores is refused with 400 "Bowler has already bowled in removed squads." Keep every complete squad the bowler bowled in, or the save fails. A complete squad the bowler already holds can stay in the list. Adding a complete squad is refused with 400 "Cannot add squad(s) that are already complete." Example: the bowler holds squads 1 and 2, and squad 1 is complete. To add squad 3, send squadIds [1, 2, 3]. Sending [2, 3] is refused. A request without a real payment (not Manual, amount above 0) also cannot leave the registration with no squad, or change the division once the bowler has scores. A payment code already on file is a retry: the answer is 204 and nothing changes. Failed checks answer 400; an unknown registration answers 500.',
           operationId: 'updateRegistration',
           security: protectedByKey,
           parameters: [idParameter],

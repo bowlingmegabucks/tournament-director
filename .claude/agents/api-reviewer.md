@@ -2,7 +2,7 @@
 name: api-reviewer
 description: Reviews Express, TypeScript, and Prisma changes in api/ against this repo's standards (feature folders, thin routes, Zod, HttpError, access labels, logging, metrics, never prisma migrate). Reports only; never edits. Use after you add or change a route, repository, middleware, or config in api/.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: inherit
 skills:
   - api-patterns
   - api-observability

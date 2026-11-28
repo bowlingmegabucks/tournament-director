@@ -103,7 +103,7 @@ export function EditRegistrationPage() {
         onReload={() => {
           void info.refetch()
         }}
-        footer={(dirty) => (
+        renderFooter={(dirty) => (
           <DangerZone>
             <SweeperRefundItems
               tournamentId={id}

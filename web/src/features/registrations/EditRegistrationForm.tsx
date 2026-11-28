@@ -51,7 +51,7 @@ interface EditRegistrationFormProps {
   /** Read the registration again and start the form over (D-199). */
   onReload: () => void
   /** What follows the form. It learns whether there are unsaved changes. */
-  footer?: (dirty: boolean) => ReactNode
+  renderFooter?: (dirty: boolean) => ReactNode
 }
 
 const keepErrors = (errors: DeskFieldErrors, keep: (key: string) => boolean): DeskFieldErrors =>
@@ -144,7 +144,7 @@ export function EditRegistrationForm({
   squads,
   sweepers,
   onReload,
-  footer,
+  renderFooter,
 }: Readonly<EditRegistrationFormProps>) {
   const navigate = useNavigate()
   const edit = useEditRegistration(tournamentId, info.registration.id)
@@ -391,7 +391,7 @@ export function EditRegistrationForm({
   return (
     <>
       {form}
-      {footer?.(somethingChanged)}
+      {renderFooter?.(somethingChanged)}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { describe, expect, it, vi } from 'vitest'
 import { apiKeyHeader } from '../../shared/auth/caller.ts'
+import { liveKey } from '../../shared/events/sseRoute.ts'
 import { createSweeper, createTournament, testApiKey } from '../../test/factories.ts'
 import { createCapturedLogger } from '../../test/logger.ts'
 import { recordingEvents } from '../../test/recordingEvents.ts'
@@ -34,6 +35,9 @@ interface Options {
   superSweeper?: boolean
   held?: string[]
   scored?: number
+  /** Whose score that is; this bowler's unless named. */
+  scorer?: string
+  cashRatio?: number
   payouts?: PayoutRecord[]
   role?: 'admin' | 'director' | 'scoreKeeper'
   answer?: 'saved' | 'changed'
@@ -100,7 +104,14 @@ function world(options: Options = {}) {
       },
     ),
     sweepers: createInMemorySweeperRepository(
-      [friday, { ...saturday, complete: options.sweeperComplete ?? false }].map((sweeper) => ({
+      [
+        friday,
+        {
+          ...saturday,
+          complete: options.sweeperComplete ?? false,
+          cashRatio: options.cashRatio ?? saturday.cashRatio,
+        },
+      ].map((sweeper) => ({
         tournamentId: tournament.id,
         sweeper,
       })),
@@ -112,7 +123,11 @@ function world(options: Options = {}) {
         : [
             {
               sessionId: saturday.id,
-              score: { bowlerId: noShow.bowlerId, game: 1, score: options.scored },
+              score: {
+                bowlerId: options.scorer ?? noShow.bowlerId,
+                game: 1,
+                score: options.scored,
+              },
             },
           ],
     ),
@@ -181,6 +196,27 @@ describe('the preview (SWR-07)', () => {
   })
 })
 
+describe('what the preview cannot work out', () => {
+  it.each([
+    ['tournament', url.replace(tournament.id, idOf(999)), 'Tournament not found'],
+    ['sweeper', url.replace(saturday.id, idOf(999)), 'Sweeper not found'],
+  ])('answers 404 for an unknown %s', async (_name, unknown, message) => {
+    const response = await request(world().app).get(unknown)
+
+    expect(response.status).toBe(404)
+    expect(response.body.message).toBe(message)
+  })
+
+  it('answers 422 and names the ratio when the sweeper has no cash ratio', async () => {
+    const { app } = world({ cashRatio: 0 })
+
+    const response = await request(app).get(url)
+
+    expect(response.status).toBe(422)
+    expect(response.body.message).toContain("This sweeper's cash ratio is 0")
+  })
+})
+
 describe('refusals (SWR-02 to SWR-05)', () => {
   it.each([
     ['a complete tournament', { completed: true }, 'tournament'],
@@ -203,8 +239,17 @@ describe('refusals (SWR-02 to SWR-05)', () => {
     ['another sweeper', payout({ eventId: friday.id })],
     ['another bowler', payout({ registrationId: person(1).registrationId })],
     ['the super sweeper', payout({ source: 'superSweeper', eventId: tournament.id })],
+    ['a squad with the same id', payout({ source: 'squad' })],
   ])('allows a payout for %s', async (_name, record) => {
     expect((await request(world({ payouts: [record] }).app).get(url)).status).toBe(200)
+  })
+})
+
+describe("another bowler's score (SWR-04)", () => {
+  it('does not stop the refund', async () => {
+    const { app } = world({ scored: 180, scorer: person(1).bowlerId })
+
+    expect((await request(app).get(url)).status).toBe(200)
   })
 })
 
@@ -226,7 +271,18 @@ describe('the save (SWR-06, SWR-08, SWR-09)', () => {
         actorId: expect.any(String),
       },
     ])
-    expect(published.map((item) => item.sessionId)).toContain(saturday.id)
+    expect(published).toContainEqual({ sessionId: saturday.id, kind: 'entries' })
+    // The TV page asks again too.
+    expect(published).toContainEqual({ sessionId: liveKey(tournament.id), kind: 'entries' })
+    expect(captured.records()).toContainEqual(
+      expect.objectContaining({
+        msg: 'Sweeper entry refunded, super sweeper kept',
+        actorId: commands[0]?.actorId,
+        tournamentId: tournament.id,
+        sweeperId: saturday.id,
+        registrationId: noShow.registrationId,
+      }),
+    )
     const lines = JSON.stringify(captured.records())
     expect(lines).toContain('Sweeper entry refunded, super sweeper kept')
     expect(lines).not.toContain('Could not bowl')
@@ -243,7 +299,31 @@ describe('the save (SWR-06, SWR-08, SWR-09)', () => {
 
     expect(response.status).toBe(204)
     expect(commands).toHaveLength(1)
-    expect(JSON.stringify(captured.records())).toContain('Could not publish a sweeper refund')
+    expect(captured.records()).toContainEqual(
+      expect.objectContaining({
+        msg: 'Could not publish a sweeper refund',
+        tournamentId: tournament.id,
+        sweeperId: saturday.id,
+      }),
+    )
+  })
+
+  it('drops the cached super sweeper results, so the next read is new', async () => {
+    const { app, overrides } = world()
+    const reads = vi.spyOn(overrides.scores, 'listScores')
+    const results = `/v1/tournaments/${tournament.id}/super-sweeper`
+    /** How many score reads one results request costs: none when the answer is cached. */
+    const cost = async () => {
+      const before = reads.mock.calls.length
+      expect((await request(app).get(results)).status).toBe(200)
+      return reads.mock.calls.length - before
+    }
+
+    expect(await cost()).toBeGreaterThan(0)
+    expect(await cost()).toBe(0)
+    expect((await request(app).post(url).send(body)).status).toBe(204)
+
+    expect(await cost()).toBeGreaterThan(0)
   })
 
   it.each([

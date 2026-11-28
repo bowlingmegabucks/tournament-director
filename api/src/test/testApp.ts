@@ -13,6 +13,7 @@ import { metrics } from '@opentelemetry/api'
 import { createInMemoryBowlerRepository } from '../features/bowlers/repository.ts'
 import { createInMemoryRegistrationRepository } from '../features/registrations/repository.ts'
 import { createInMemoryRegistrationWriter } from '../features/registrations/writer.ts'
+import { createInMemorySweeperRefundStore } from '../features/sweeperRefunds/store.ts'
 import { createInMemoryNoShowStore } from '../features/noShows/store.ts'
 import { createInMemoryScoreRepository } from '../features/scores/repository.ts'
 import { createInMemoryScoreWriter } from '../features/scores/scoreWriter.ts'
@@ -51,6 +52,7 @@ export function createTestApp(overrides: Partial<AppDependencies> = {}): Express
     payoutStore: createInMemoryPayoutStore().store,
     averageStore: createInMemoryAverageStore([]),
     noShowStore: createInMemoryNoShowStore().store,
+    sweeperRefundStore: createInMemorySweeperRefundStore().store,
     squads: createInMemorySquadRepository([]),
     squadWriter: createInMemorySquadWriter().writer,
     sweepers: createInMemorySweeperRepository([]),

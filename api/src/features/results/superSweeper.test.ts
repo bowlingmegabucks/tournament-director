@@ -489,3 +489,39 @@ describe('buildSuperSweeperEntries and the DNF flag (RES-56)', () => {
     expect(buildSuperSweeperEntries([input], [open]).entries[0]?.dnf).toBe(false)
   })
 })
+
+// SWR-10: a refunded sweeper is a removed entry; the super sweeper flag stays on the registration.
+describe('a bowler whose Saturday sweeper entry was refunded', () => {
+  const stayed = registrant()
+  const left = registrant()
+  const inputs = (saturdayComplete: boolean) => [
+    sweeperOf({}, [
+      { entry: stayed, scores: [150, 150, 150] },
+      { entry: left, scores: [200, 200, 200] },
+    ]),
+    sweeperOf({ complete: saturdayComplete }, [
+      { entry: stayed, scores: saturdayComplete ? [150, 150, 150] : [] },
+    ]),
+  ]
+
+  it('still counts toward the entries and cash line while Saturday is open', () => {
+    const { entries } = buildSuperSweeperEntries(inputs(false), [open])
+    const outcome = workOutSuperSweeper(entries, 2)
+
+    expect(outcome.entryCount).toBe(2)
+    expect(outcome.cashCount).toBe(1)
+    expect(entries.find((item) => item.entry.bowlerId === left.bowlerId)?.sweeperTotals).toEqual([
+      600,
+      null,
+    ])
+  })
+
+  it('scores nothing for Saturday once it is complete', () => {
+    const { entries } = buildSuperSweeperEntries(inputs(true), [open])
+    const item = entries.find((entry) => entry.entry.bowlerId === left.bowlerId)
+
+    expect(workOutSuperSweeper(entries, 2).entryCount).toBe(2)
+    expect(item?.entry.total).toBe(600)
+    expect(item?.flags).toEqual([{ kind: 'missed', sweeperId: expect.any(String), gamesBowled: 0 }])
+  })
+})

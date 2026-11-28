@@ -33,6 +33,8 @@ import { createDeskRegistrationRouter } from './features/registrations/deskRoute
 import { createDeskDeleteRouter } from './features/registrations/deskDeleteRoutes.ts'
 import { createNoShowRouter } from './features/noShows/routes.ts'
 import type { NoShowStore } from './features/noShows/store.ts'
+import { createSweeperRefundRouter } from './features/sweeperRefunds/routes.ts'
+import type { SweeperRefundStore } from './features/sweeperRefunds/store.ts'
 import { createEditRegistrationRouter } from './features/registrations/editRoutes.ts'
 import { createVendorRegistrationRouter } from './features/registrations/vendorRoutes.ts'
 import { createPublishingRegistrationWriter } from './features/registrations/publishingWriter.ts'
@@ -153,6 +155,8 @@ export interface AppDependencies {
   averageStore: AverageStore
   /** Writes a no-show move or refund (NSH-04 to NSH-06). */
   noShowStore: NoShowStore
+  /** Refunds a sweeper entry and keeps the super sweeper (SWR-06). */
+  sweeperRefundStore: SweeperRefundStore
   squads: SquadRepository
   /** Adds squads (SQD-01 to SQD-08, D-167). */
   squadWriter: SquadWriter
@@ -188,6 +192,7 @@ export function createApp({
   payoutStore,
   averageStore,
   noShowStore,
+  sweeperRefundStore,
   squads,
   squadWriter,
   sweepers,
@@ -342,6 +347,26 @@ export function createApp({
         for (const sessionId of sessionIds) events.publish(sessionId, 'entries')
         liveNotifier.entriesChanged(tournamentId)
         if (payoutNotes > 0) liveNotifier.payoutsSaved(tournamentId)
+      },
+    },
+    logger,
+  )
+
+  const sweeperRefunds = createSweeperRefundRouter(
+    {
+      tournaments,
+      sweepers,
+      lanes,
+      scores,
+      payouts: payoutStore,
+      writer: storedRegistrationWriter,
+    },
+    sweeperRefundStore,
+    {
+      saved: ({ tournamentId, sweeperId }) => {
+        dropFinalsPages(tournamentId)
+        events.publish(sweeperId, 'entries')
+        liveNotifier.entriesChanged(tournamentId)
       },
     },
     logger,
@@ -785,6 +810,13 @@ export function createApp({
           { lanes, tournaments, divisions },
           skipStore,
         ),
+      },
+      {
+        // Before the other registration groups, so only this permission is asked for here.
+        path: '/v1/tournaments/:id/registrations/:registrationId/sweeper-refunds',
+        access: { permission: 'entries.override' }, // SWR-01: admin only; no API key
+        methods: ['GET', 'POST'],
+        router: sweeperRefunds,
       },
       {
         path: '/v1/tournaments/:id/registrations',

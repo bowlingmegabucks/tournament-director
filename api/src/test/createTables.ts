@@ -3,6 +3,7 @@ import { describeDatabase, isLocalDatabase } from '../db/localDatabase.ts'
 import { createDatabaseClient } from '../shared/database.ts'
 import { authSchemaSql } from './authSchema.ts'
 import { averageSchemaSql } from './averageSchema.ts'
+import { adminOverrideSchemaSql } from './adminOverrideSchema.ts'
 import { forcedAdvancerSchemaSql } from './forcedAdvancerSchema.ts'
 import { laneSchemaSql } from './laneSchema.ts'
 import { legacySchemaSql } from './legacySchema.ts'
@@ -31,6 +32,7 @@ try {
     ...laneSchemaSql(),
     ...forcedAdvancerSchemaSql(),
     ...smartScholarshipSchemaSql(),
+    ...adminOverrideSchemaSql(),
   ]
   for (const statement of statements) {
     // In order: a table with a foreign key needs the table it points to first.

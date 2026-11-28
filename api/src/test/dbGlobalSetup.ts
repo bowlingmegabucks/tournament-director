@@ -1,6 +1,7 @@
 import { MariaDbContainer } from '@testcontainers/mariadb'
 import type { TestProject } from 'vitest/node'
 import { createDatabaseClient } from '../shared/database.ts'
+import { adminOverrideSchemaSql } from './adminOverrideSchema.ts'
 import { authSchemaSql } from './authSchema.ts'
 import { averageSchemaSql } from './averageSchema.ts'
 import { forcedAdvancerSchemaSql } from './forcedAdvancerSchema.ts'
@@ -39,6 +40,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
       ...smartScholarshipSchemaSql(),
       ...laneSchemaSql(),
       ...laneSchemaSql(),
+      ...adminOverrideSchemaSql(),
+      ...adminOverrideSchemaSql(),
     ]) {
       // In order: a table with a foreign key needs the table it points to first.
       await client.$executeRawUnsafe(statement) // NOSONAR: order matters

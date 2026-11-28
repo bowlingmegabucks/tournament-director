@@ -1,9 +1,14 @@
+import { useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router'
-import { DangerZone } from '../../shared/DangerZone'
+import { DangerItem, DangerZone } from '../../shared/DangerZone'
 import { Loading } from '../../shared/Loading'
 import { QueryError } from '../../shared/QueryError'
+import { Toast } from '../../shared/Toast'
+import { useCan } from '../auth/useCan'
 import { useDivisions } from '../divisions/useDivisions'
 import { useSquads } from '../squads/useSquads'
+import { refundableSweepers } from '../sweeperRefunds/refundable'
+import { SweeperRefundItems } from '../sweeperRefunds/SweeperRefundItems'
 import { useSweepers } from '../sweepers/useSweepers'
 import type { Tournament } from '../tournaments/types'
 import { useTournamentSettings } from '../tournaments/useTournamentSettings'
@@ -28,6 +33,8 @@ export function EditRegistrationPage() {
   const squads = useSquads(id)
   const sweepers = useSweepers(id)
   const listUrl = `/tournaments/${id}/registrations`
+  const canOverride = useCan('entries.override')
+  const [refunded, setRefunded] = useState<string>()
 
   const heading = (
     <>
@@ -80,6 +87,15 @@ export function EditRegistrationPage() {
       </>
     )
   }
+  const refundable = canOverride ? refundableSweepers(info.data, sweepers.data) : []
+  const name = bowlerNameOf(info.data.bowler)
+  const deleteText =
+    "Delete this bowler's entire registration. The entries and their lane positions go, and the payment records with them. The bowler record stays. This cannot be undone."
+  const deleteButton = (
+    <DeleteRegistrationButton tournamentId={id} registrationId={registrationId} bowlerName={name}>
+      Delete registration
+    </DeleteRegistrationButton>
+  )
   return (
     <>
       {heading}
@@ -95,15 +111,31 @@ export function EditRegistrationPage() {
           void info.refetch()
         }}
       />
-      <DangerZone description="Delete this bowler's entire registration. The entries and their lane positions go, and the payment records with them. The bowler record stays. This cannot be undone.">
-        <DeleteRegistrationButton
-          tournamentId={id}
-          registrationId={registrationId}
-          bowlerName={bowlerNameOf(info.data.bowler)}
+      {refundable.length === 0 ? (
+        <DangerZone description={deleteText}>{deleteButton}</DangerZone>
+      ) : (
+        <DangerZone>
+          <SweeperRefundItems
+            tournamentId={id}
+            registrationId={registrationId}
+            bowlerName={name}
+            sweepers={refundable}
+            onDone={setRefunded}
+          />
+          <DangerItem description={deleteText}>{deleteButton}</DangerItem>
+        </DangerZone>
+      )}
+      {refunded && (
+        <Toast
+          kind="success"
+          autoDismissMs={6000}
+          onDismiss={() => {
+            setRefunded(undefined)
+          }}
         >
-          Delete registration
-        </DeleteRegistrationButton>
-      </DangerZone>
+          {refunded}
+        </Toast>
+      )}
     </>
   )
 }

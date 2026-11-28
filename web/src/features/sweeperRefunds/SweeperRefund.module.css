@@ -11,7 +11,7 @@
   gap: var(--space-1);
 }
 
-.field textarea {
+.reason {
   inline-size: 100%;
   min-inline-size: 0;
   resize: vertical;

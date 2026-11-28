@@ -93,6 +93,7 @@ export function SweeperRefundDialog({
               <label htmlFor={reasonId}>Reason (required)</label>
               <textarea
                 id={reasonId}
+                className={styles.reason}
                 rows={3}
                 maxLength={500}
                 required

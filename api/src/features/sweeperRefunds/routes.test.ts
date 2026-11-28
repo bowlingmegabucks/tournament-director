@@ -1,5 +1,5 @@
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { apiKeyHeader } from '../../shared/auth/caller.ts'
 import { createSweeper, createTournament, testApiKey } from '../../test/factories.ts'
 import { createCapturedLogger } from '../../test/logger.ts'
@@ -231,6 +231,19 @@ describe('the save (SWR-06, SWR-08, SWR-09)', () => {
     expect(lines).toContain('Sweeper entry refunded, super sweeper kept')
     expect(lines).not.toContain('Could not bowl')
     expect(lines).not.toContain('Noshow')
+  })
+
+  it('still answers 204 when telling the screens fails', async () => {
+    const { app, commands, overrides, captured } = world()
+    vi.spyOn(overrides.events, 'publish').mockImplementation(() => {
+      throw new Error('hub down')
+    })
+
+    const response = await request(app).post(url).send(body)
+
+    expect(response.status).toBe(204)
+    expect(commands).toHaveLength(1)
+    expect(JSON.stringify(captured.records())).toContain('Could not publish a sweeper refund')
   })
 
   it.each([

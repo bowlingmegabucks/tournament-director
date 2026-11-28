@@ -53,7 +53,7 @@ async function write(tx: Tx, command: SweeperRefundCommand, held: string[]): Pro
   await tx.adminOverride.create({
     data: {
       id: randomUUID(),
-      createdAt: new Date(),
+      createdAtUtc: new Date(),
       actorId: command.actorId,
       action: 'sweeperRefund',
       tournamentId: command.tournamentId,

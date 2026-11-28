@@ -4,9 +4,11 @@
 -- run `prisma migrate` (D-314). No foreign keys: a record outlives the rows it names. Tests run this
 -- exact file (src/test/adminOverrideSchema.ts).
 
+DROP TABLE AdminOverrides;
+
 CREATE TABLE IF NOT EXISTS `AdminOverrides` (
   `Id`             CHAR(36)     NOT NULL,
-  `CreatedAt`      DATETIME(3)  NOT NULL,
+  `CreatedAtUtc`   DATETIME(3)  NOT NULL,
   -- A user id (`user`.`id`).
   `ActorId`        VARCHAR(36)  NOT NULL,
   -- Which override, such as `sweeperRefund`.
@@ -20,5 +22,5 @@ CREATE TABLE IF NOT EXISTS `AdminOverrides` (
   `BeforeState`    TEXT         NOT NULL,
   `AfterState`     TEXT         NOT NULL,
   PRIMARY KEY (`Id`),
-  KEY `IX_AdminOverrides_Tournament` (`TournamentId`, `CreatedAt`)
+  KEY `IX_AdminOverrides_Tournament` (`TournamentId`, `CreatedAtUtc`)
 );

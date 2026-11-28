@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { server } from '../../mocks/server'
 import { setMockUser } from '../../mocks/authHandlers'
 import {
@@ -13,7 +13,6 @@ import {
   createTournament,
 } from '../../mocks/data'
 import { renderApp } from '../../test/renderApp'
-import { refundableSweepers } from './refundable'
 import type { Preview } from './types'
 
 const tournament = createTournament({ name: 'Fall Open' })
@@ -50,8 +49,8 @@ const infoOf = (over: Parameters<typeof createEditInfo>[0] = {}) =>
 
 interface Options {
   role?: 'admin' | 'director'
-  previewAnswer?: () => Response
-  saveAnswer?: () => Response
+  previewAnswer?: () => Response | Promise<Response>
+  saveAnswer?: () => Response | Promise<Response>
 }
 
 function serve(options: Options = {}) {
@@ -74,7 +73,7 @@ function serve(options: Options = {}) {
     http.get(refundUrl, () => options.previewAnswer?.() ?? HttpResponse.json({ preview })),
     http.post(refundUrl, async ({ request }) => {
       sent.push(await request.json())
-      const answer = options.saveAnswer?.()
+      const answer = await options.saveAnswer?.()
       if (answer) return answer
       refunded = true
       return new HttpResponse(null, { status: 204 })
@@ -143,21 +142,66 @@ describe('refunding a sweeper entry', () => {
     expect(await screen.findByRole('button', { name: 'Delete registration' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: button })).not.toBeInTheDocument()
   })
-})
-
-describe('refundableSweepers', () => {
-  const ids = (info = infoOf()) =>
-    refundableSweepers(info, [friday, saturday]).map((sweeper) => sweeper.id)
-
-  it('offers only an open sweeper', () => {
-    expect(ids()).toEqual([saturday.id])
-  })
 
   it.each([
-    ['no super sweeper', infoOf({ registration: { superSweeper: false } })],
-    ['only one sweeper', infoOf({ registration: { sweeperIds: [saturday.id] } })],
-    ['a score in it', infoOf({ locks: { scoredSessionIds: [saturday.id] } })],
-  ])('offers nothing with %s', (_name, info) => {
-    expect(ids(info)).toEqual([])
+    ['no figures', { preview: { bowlerName: 'Maria Gonzalez', sweeper: preview.sweeper } }],
+    ['no sweeper', { preview: { ...preview, sweeper: undefined } }],
+    ['a sweeper with no date', { preview: { ...preview, sweeper: { id: saturday.id } } }],
+  ])('refuses a preview with %s', async (_name, body) => {
+    serve({ previewAnswer: () => HttpResponse.json(body) })
+    const { dialog } = await openDialog()
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Failed to check the refund (unexpected response)',
+    )
+  })
+
+  it('says it is checking until the preview arrives', async () => {
+    serve({
+      previewAnswer: async () => {
+        await delay('infinite')
+        return HttpResponse.json({ preview })
+      },
+    })
+    const { dialog } = await openDialog()
+
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Checking what changes…')
+    expect(within(dialog).getByRole('button', { name: 'Refund entry' })).toBeDisabled()
+  })
+
+  it('stays open on Escape while the save runs', async () => {
+    serve({
+      saveAnswer: async () => {
+        await delay('infinite')
+        return new HttpResponse(null, { status: 204 })
+      },
+    })
+    const { user, dialog } = await openDialog()
+    const escape = () => fireEvent(dialog, new Event('cancel', { cancelable: true }))
+
+    await user.type(await within(dialog).findByLabelText('Reason (required)'), 'Ill')
+    // `fireEvent` returns false when the handler stopped the default.
+    expect(escape()).toBe(true)
+    await user.click(within(dialog).getByRole('button', { name: 'Refund entry' }))
+
+    expect(await within(dialog).findByRole('button', { name: 'Saving…' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    expect(escape()).toBe(false)
+  })
+
+  it('waits for unsaved changes on the form', async () => {
+    serve()
+    const user = userEvent.setup()
+    renderApp(url)
+    const refund = await screen.findByRole('button', { name: button })
+
+    await user.click(screen.getByRole('checkbox', { name: /super sweeper/i }))
+
+    expect(refund).toBeDisabled()
+    expect(screen.getByText(/Save or undo your changes above first\./)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: /super sweeper/i }))
+
+    expect(refund).toBeEnabled()
   })
 })

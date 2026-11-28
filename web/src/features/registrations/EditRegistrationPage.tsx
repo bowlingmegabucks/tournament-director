@@ -89,13 +89,6 @@ export function EditRegistrationPage() {
   }
   const refundable = canOverride ? refundableSweepers(info.data, sweepers.data) : []
   const name = bowlerNameOf(info.data.bowler)
-  const deleteText =
-    "Delete this bowler's entire registration. The entries and their lane positions go, and the payment records with them. The bowler record stays. This cannot be undone."
-  const deleteButton = (
-    <DeleteRegistrationButton tournamentId={id} registrationId={registrationId} bowlerName={name}>
-      Delete registration
-    </DeleteRegistrationButton>
-  )
   return (
     <>
       {heading}
@@ -110,21 +103,28 @@ export function EditRegistrationPage() {
         onReload={() => {
           void info.refetch()
         }}
+        footer={(dirty) => (
+          <DangerZone>
+            <SweeperRefundItems
+              tournamentId={id}
+              registrationId={registrationId}
+              bowlerName={name}
+              sweepers={refundable}
+              dirty={dirty}
+              onDone={setRefunded}
+            />
+            <DangerItem description="Delete this bowler's entire registration. The entries and their lane positions go, and the payment records with them. The bowler record stays. This cannot be undone.">
+              <DeleteRegistrationButton
+                tournamentId={id}
+                registrationId={registrationId}
+                bowlerName={name}
+              >
+                Delete registration
+              </DeleteRegistrationButton>
+            </DangerItem>
+          </DangerZone>
+        )}
       />
-      {refundable.length === 0 ? (
-        <DangerZone description={deleteText}>{deleteButton}</DangerZone>
-      ) : (
-        <DangerZone>
-          <SweeperRefundItems
-            tournamentId={id}
-            registrationId={registrationId}
-            bowlerName={name}
-            sweepers={refundable}
-            onDone={setRefunded}
-          />
-          <DangerItem description={deleteText}>{deleteButton}</DangerItem>
-        </DangerZone>
-      )}
       {refunded && (
         <Toast
           kind="success"

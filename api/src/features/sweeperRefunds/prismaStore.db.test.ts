@@ -40,6 +40,15 @@ describe('Prisma sweeper refund store', () => {
     await rows.squadEntry(bowler.registrationId, friday)
     await rows.squadEntry(bowler.registrationId, saturday, '3A')
     await rows.score(bowler.bowlerId, friday)
+    // An open sweeper holds zeros, and may hold a did-not-finish flag (SWR-06).
+    await run(
+      'INSERT INTO SquadScores (BowlerId, SquadId, Game, Score) VALUES (?, ?, 1, 0)',
+      bowler.bowlerId,
+      saturday,
+    )
+    await client.sessionDnf.create({
+      data: { sessionId: saturday, registrationId: bowler.registrationId },
+    })
     const command: SweeperRefundCommand = {
       tournamentId,
       sweeperId: saturday,
@@ -67,6 +76,8 @@ describe('Prisma sweeper refund store', () => {
       superSweeper: true,
     })
     expect(await client.squadScore.count({ where: { bowlerId, squadId: friday } })).toBe(1)
+    expect(await client.squadScore.count({ where: { bowlerId, squadId: saturday } })).toBe(0)
+    expect(await client.sessionDnf.count({ where: { registrationId } })).toBe(0)
     const [record] = await client.adminOverride.findMany()
     expect(record).toMatchObject({
       actorId: 'admin-1',
@@ -132,11 +143,44 @@ describe('Prisma sweeper refund store', () => {
 
   it('writes nothing once a score is saved in the sweeper', async () => {
     const { saturday, registrationId, bowlerId, command } = await world()
-    await legacyRows(client).score(bowlerId, saturday)
+    await legacyRows(client).score(bowlerId, saturday, 2)
 
     expect(await store().apply(command)).toBe('changed')
 
     expect(await held(registrationId)).toHaveLength(2)
+  })
+
+  const payoutFor = (command: SweeperRefundCommand, eventId: string) =>
+    client.payout.create({
+      data: {
+        id: crypto.randomUUID(),
+        tournamentId: command.tournamentId,
+        source: 'sweeper',
+        eventId,
+        registrationId: command.registrationId,
+        amount: 50,
+        createdAt: new Date(),
+        createdBy: 'admin-1',
+        updatedAt: new Date(),
+        updatedBy: 'admin-1',
+      },
+    })
+
+  it('writes nothing once a payout is saved for the sweeper', async () => {
+    const { saturday, registrationId, command } = await world()
+    await payoutFor(command, saturday)
+
+    expect(await store().apply(command)).toBe('changed')
+
+    expect(await held(registrationId)).toHaveLength(2)
+    expect(await client.adminOverride.count()).toBe(0)
+  })
+
+  it('saves with a payout for another sweeper', async () => {
+    const { friday, command } = await world()
+    await payoutFor(command, friday)
+
+    expect(await store().apply(command)).toBe('saved')
   })
 
   it('writes nothing when it is already their only sweeper', async () => {

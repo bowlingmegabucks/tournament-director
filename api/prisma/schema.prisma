@@ -200,7 +200,7 @@ model SquadScore {
 /// The audit record of one admin override (SWR-08). Created by prisma/admin-override-table.sql.
 model AdminOverride {
   id             String   @id @map("Id") @db.Char(36)
-  createdAt      DateTime @map("CreatedAt") @db.DateTime(3)
+  createdAtUtc   DateTime @map("CreatedAtUtc") @db.DateTime(3)
   actorId        String   @map("ActorId") @db.VarChar(36)
   action         String   @map("Action") @db.VarChar(40)
   tournamentId   String   @map("TournamentId") @db.Char(36)
@@ -210,7 +210,7 @@ model AdminOverride {
   beforeState    String   @map("BeforeState") @db.Text
   afterState     String   @map("AfterState") @db.Text
 
-  @@index([tournamentId, createdAt], map: "IX_AdminOverrides_Tournament")
+  @@index([tournamentId, createdAtUtc], map: "IX_AdminOverrides_Tournament")
   @@map("AdminOverrides")
 }
 

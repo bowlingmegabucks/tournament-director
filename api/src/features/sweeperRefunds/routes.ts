@@ -65,7 +65,15 @@ export function createSweeperRefundRouter(
       { actorId, tournamentId: id, sweeperId, registrationId },
       'Sweeper entry refunded, super sweeper kept',
     )
-    hooks.saved({ tournamentId: id, sweeperId })
+    // The refund is stored. A failed notice must not report it as a failed save.
+    try {
+      hooks.saved({ tournamentId: id, sweeperId })
+    } catch (err) {
+      requestLogger(res, logger).warn(
+        { err, tournamentId: id, sweeperId },
+        'Could not publish a sweeper refund',
+      )
+    }
     res.status(204).end()
   })
 

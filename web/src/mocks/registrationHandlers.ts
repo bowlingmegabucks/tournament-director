@@ -651,7 +651,8 @@ export function createRegistrationHandlers({
         const entry = stored.find((candidate) => candidate.id === params['registrationId'])
         const owner = bowlers.find((candidate) => candidate.id === entry?.bowlerId)
         const sweeperId = String(params['sweeperId'])
-        if (!entry?.sweeperIds.includes(sweeperId) || !owner) {
+        const sweeper = sweepers.find((candidate) => candidate.id === sweeperId)
+        if (!entry?.sweeperIds.includes(sweeperId) || !owner || !sweeper) {
           return HttpResponse.json(
             { message: 'This bowler is not entered in this sweeper' },
             { status: 404 },
@@ -660,8 +661,8 @@ export function createRegistrationHandlers({
         return HttpResponse.json({
           preview: {
             bowlerName: `${owner.firstName} ${owner.lastName}`,
-            sweeper: { id: sweeperId, date: '2026-10-24T18:00:00' },
-            entryFee: 25,
+            sweeper: { id: sweeperId, date: sweeper.date },
+            entryFee: sweeper.entryFee,
             entriesBefore: 10,
             entriesAfter: 9,
             cashSpotsBefore: 2,

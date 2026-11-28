@@ -20,7 +20,10 @@ async function failureOf(response: Response, fallback: string): Promise<Error> {
 }
 
 function isPreview(value: unknown): value is Preview {
+  const sweeper = field(value, 'sweeper')
   return (
+    typeof field(sweeper, 'id') === 'string' &&
+    typeof field(sweeper, 'date') === 'string' &&
     typeof field(value, 'bowlerName') === 'string' &&
     ['entryFee', 'entriesBefore', 'entriesAfter', 'cashSpotsBefore', 'cashSpotsAfter'].every(
       (key) => typeof field(value, key) === 'number',

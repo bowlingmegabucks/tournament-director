@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import danger from '../../shared/Danger.module.css'
 import { DangerItem } from '../../shared/DangerZone'
 import { formatSessionDate } from '../../shared/sessionFormat'
 import type { Sweeper } from '../sweepers/types'
@@ -10,6 +11,8 @@ interface Props {
   bowlerName: string
   /** The sweepers that can be refunded (`refundableSweepers`). */
   sweepers: readonly Sweeper[]
+  /** The edit form has unsaved changes. A refund starts the form over, so it waits for them. */
+  dirty: boolean
   onDone: (message: string) => void
 }
 
@@ -19,6 +22,7 @@ export function SweeperRefundItems({
   registrationId,
   bowlerName,
   sweepers,
+  dirty,
   onDone,
 }: Readonly<Props>) {
   const [chosen, setChosen] = useState<Sweeper>()
@@ -27,10 +31,12 @@ export function SweeperRefundItems({
       {sweepers.map((sweeper) => (
         <DangerItem
           key={sweeper.id}
-          description={`Refund the ${formatSessionDate(sweeper.date)} sweeper and keep the super sweeper. It saves at once, and drops any unsaved changes above.`}
+          description={`Refund the ${formatSessionDate(sweeper.date)} sweeper and keep the super sweeper. ${dirty ? 'Save or undo your changes above first.' : 'It saves at once.'}`}
         >
           <button
             type="button"
+            className={danger.trigger}
+            disabled={dirty}
             onClick={() => {
               setChosen(sweeper)
             }}

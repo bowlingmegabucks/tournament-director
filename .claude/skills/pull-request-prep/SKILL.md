@@ -35,7 +35,7 @@ npm test
 Also run:
 
 - `npm run test:e2e` when the diff changes a UI flow (routes, navigation, forms, data views) or any CSS. It includes the axe accessibility scan (`e2e/accessibility.spec.ts`). A violation there is a Blocker. Quote the rule id and the element.
-- `npm run test:mutation` when the diff changes logic in hooks, `api.ts` files, or utilities. A surviving mutant means a missing or weak assertion. Report it as a Should Fix. Never lower the threshold in `stryker.config.json`.
+- Do not run mutation tests here. They take too long, and `/create-pr` runs them before it writes the PR.
 - `npm audit` always. A new advisory can land upstream with no change to `package-lock.json` on this branch.
   - `high` or `critical`: Blocker. `moderate` or `low`: Should Fix.
   - If `npm audit fix` resolves it with no breaking bump, apply it and say so. If it needs `--force`, do not apply it. Flag it and let the owner decide.
@@ -164,7 +164,7 @@ Use this structure:
 
 ### Checks
 
-[One line each for lint, format, typecheck, test, e2e, mutation, audit: pass, fail, or skipped with the reason.]
+[One line each for lint, format, typecheck, test, e2e, audit: pass, fail, or skipped with the reason.]
 
 ### 🚫 Blockers
 

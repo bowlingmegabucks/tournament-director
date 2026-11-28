@@ -167,7 +167,7 @@ export function DivisionBody({
           <p className={styles.sub}>
             Bowled fewer games than the squad. Not placed. Still one entry.
           </p>
-          <table className={`${styles.table} ${styles.games}`}>
+          <table className={`${styles.table} ${styles.games} ${styles.unplaced}`}>
             <caption className={styles.hidden}>{division.name} division, did not finish</caption>
             <thead className={styles.head}>
               <tr>
@@ -186,7 +186,7 @@ export function DivisionBody({
                     {row.name}
                     <UnverifiedChip show={row.unverified} />
                   </th>
-                  <td className={styles.num} data-label="Games">
+                  <td className={`${styles.num} ${styles.gamesBowled}`} data-label="Games">
                     {formatGamesOf(row.games, games)}
                   </td>
                   <GameCells scores={row.scores} count={count} />

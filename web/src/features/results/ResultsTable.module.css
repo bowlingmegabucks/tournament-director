@@ -292,6 +292,33 @@
     display: none;
   }
 
+  /*
+   * A table with no place column (did not finish): no narrow first column, so the name, the games
+   * bowled, and the figures all start at the left edge.
+   */
+  .table.games.unplaced tbody tr {
+    grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  }
+
+  .table.games.unplaced tr > .who {
+    grid-column: 1 / -1;
+    padding-inline-end: 0;
+  }
+
+  /* "Games 3 of 4" on one line of its own. */
+  .table.games.unplaced tr > .gamesBowled {
+    grid-column: 1 / -1;
+  }
+
+  .table.games.unplaced td.gamesBowled::before {
+    content: attr(data-label) ' ';
+    display: inline;
+  }
+
+  .table.games.unplaced tr > .totalsStart {
+    grid-column: 1;
+  }
+
   /* The super sweeper: one card for the bowler. The sweeper rows dissolve into the card's grid. */
   .table tbody.bowler {
     display: grid;

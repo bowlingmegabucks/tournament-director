@@ -110,6 +110,35 @@ describe('refunding a sweeper entry', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('says what the button does, and opens again after Cancel', async () => {
+    serve()
+    const { user, dialog } = await openDialog()
+
+    expect(
+      screen.getByText(
+        /^Refund the .*2026.* sweeper and keep the super sweeper\. It saves at once\.$/,
+      ),
+    ).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: button }))
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('lets the success notice be dismissed', async () => {
+    serve()
+    const { user, dialog } = await openDialog()
+    await user.type(await within(dialog).findByLabelText('Reason (required)'), 'Ill')
+    await user.click(within(dialog).getByRole('button', { name: 'Refund entry' }))
+    await screen.findByText(/Still in the super sweeper\./)
+
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+
+    expect(screen.queryByText(/Still in the super sweeper\./)).not.toBeInTheDocument()
+  })
+
   it('shows a refusal of the preview and cannot be confirmed', async () => {
     serve({
       previewAnswer: () =>

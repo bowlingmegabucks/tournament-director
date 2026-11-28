@@ -4,8 +4,6 @@
 -- run `prisma migrate` (D-314). No foreign keys: a record outlives the rows it names. Tests run this
 -- exact file (src/test/adminOverrideSchema.ts).
 
-DROP TABLE AdminOverrides;
-
 CREATE TABLE IF NOT EXISTS `AdminOverrides` (
   `Id`             CHAR(36)     NOT NULL,
   `CreatedAtUtc`   DATETIME(3)  NOT NULL,

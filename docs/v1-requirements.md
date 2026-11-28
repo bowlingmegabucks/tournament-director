@@ -127,6 +127,7 @@ Issues that need schema changes wait for a 1.x release, after WinForms is sunset
   - Check the Scalar docs (Context7) before we use its Express package; its API changes between releases.
 
 - [x] SMART scholarship: a youth's winnings are marked on the registration, results, and payout reports (D-317, [requirements/smart-scholarship.md](requirements/smart-scholarship.md)).
+- [x] Refund a sweeper entry and keep the super sweeper, with an audit record (D-318, [requirements/sweeper-refunds.md](requirements/sweeper-refunds.md)).
 - [ ] When the 1099 report is built, leave SMART scholarship money out (confirm with whoever handles the taxes).
 
 ## Release candidates

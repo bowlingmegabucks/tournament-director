@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { ConfirmChangesDialog } from '../../shared/ConfirmChangesDialog'
 import { Toast } from '../../shared/Toast'
@@ -50,6 +50,8 @@ interface EditRegistrationFormProps {
   sweepers: Sweeper[]
   /** Read the registration again and start the form over (D-199). */
   onReload: () => void
+  /** What follows the form. It learns whether there are unsaved changes. */
+  renderFooter?: (dirty: boolean) => ReactNode
 }
 
 const keepErrors = (errors: DeskFieldErrors, keep: (key: string) => boolean): DeskFieldErrors =>
@@ -142,6 +144,7 @@ export function EditRegistrationForm({
   squads,
   sweepers,
   onReload,
+  renderFooter,
 }: Readonly<EditRegistrationFormProps>) {
   const navigate = useNavigate()
   const edit = useEditRegistration(tournamentId, info.registration.id)
@@ -215,7 +218,7 @@ export function EditRegistrationForm({
   }
 
   const sessions = [...squads, ...sweepers]
-  return (
+  const form = (
     <div className={styles.stack}>
       <output className={styles.notice}>
         Editing <strong>{name}</strong>. Changes save together when you press Save on the last step.
@@ -384,6 +387,12 @@ export function EditRegistrationForm({
         </Toast>
       )}
     </div>
+  )
+  return (
+    <>
+      {form}
+      {renderFooter?.(somethingChanged)}
+    </>
   )
 }
 

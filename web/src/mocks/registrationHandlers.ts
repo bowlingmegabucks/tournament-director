@@ -644,6 +644,46 @@ export function createRegistrationHandlers({
       })
     }),
 
+    // SWR-07: the preview of a sweeper refund. The mock counts ten entries.
+    http.get(
+      '/v1/tournaments/:id/registrations/:registrationId/sweeper-refunds/:sweeperId',
+      ({ params }) => {
+        const entry = stored.find((candidate) => candidate.id === params['registrationId'])
+        const owner = bowlers.find((candidate) => candidate.id === entry?.bowlerId)
+        const sweeperId = String(params['sweeperId'])
+        const sweeper = sweepers.find((candidate) => candidate.id === sweeperId)
+        if (!entry?.sweeperIds.includes(sweeperId) || !owner || !sweeper) {
+          return HttpResponse.json(
+            { message: 'This bowler is not entered in this sweeper' },
+            { status: 404 },
+          )
+        }
+        return HttpResponse.json({
+          preview: {
+            bowlerName: `${owner.firstName} ${owner.lastName}`,
+            sweeper: { id: sweeperId, date: sweeper.date },
+            entryFee: sweeper.entryFee,
+            entriesBefore: 10,
+            entriesAfter: 9,
+            cashSpotsBefore: 2,
+            cashSpotsAfter: 1,
+          },
+        })
+      },
+    ),
+    // SWR-06: the entry goes and the super sweeper stays.
+    http.post(
+      '/v1/tournaments/:id/registrations/:registrationId/sweeper-refunds/:sweeperId',
+      ({ params }) => {
+        const entry = stored.find((candidate) => candidate.id === params['registrationId'])
+        if (!entry) {
+          return HttpResponse.json({ message: 'Registration not found' }, { status: 404 })
+        }
+        entry.sweeperIds = entry.sweeperIds.filter((id) => id !== params['sweeperId'])
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+
     // D-212: the fees and the real payments. A bowler in a complete session has a score, as the API
     // finds (SQD-15), and Tom Delgado paid outside this system (for the e2e tests).
     http.get('/v1/tournaments/:id/registrations/:registrationId/delete-info', ({ params }) => {

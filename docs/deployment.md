@@ -67,6 +67,10 @@ Run `api/prisma/forced-advancer-column.sql` once on the production database **be
 
 Run `api/prisma/lanes-out-of-play-table.sql` once on the production database **before the deploy that ships lanes out of play**. It creates `LanesOutOfPlay` if it is missing, so running it again is safe, and it touches no legacy table. Without it the lane page, recap sheets, and score pages answer `503`. Same way as the other scripts. Locally: `docker exec -i tournament-director-db mariadb -uroot -p<password> <database> < api/prisma/lanes-out-of-play-table.sql`.
 
+### Database script for admin overrides (D-318)
+
+Run `api/prisma/admin-override-table.sql` once on the production database **before the deploy that ships sweeper refunds**. It creates `AdminOverrides` if it is missing, so running it again is safe. Without it only the refund save fails. Locally: `docker exec -i tournament-director-db mariadb -uroot -p<password> <database> < api/prisma/admin-override-table.sql`.
+
 ### Database script for SMART scholarships (D-317)
 
 Run `api/prisma/smart-scholarship-column.sql` once on the production database **before the deploy that ships SMART scholarships**. It adds `Registrations.SmartScholarship` if it is missing, so running it again is safe. It is required for existing pages: without the column, the registrations list and desk registration fail, the payout pages answer `503`, and results show no payout amounts. The vendor routes read registrations too, so run it first. Locally: `docker exec -i tournament-director-db mariadb -uroot -p<password> <database> < api/prisma/smart-scholarship-column.sql`.

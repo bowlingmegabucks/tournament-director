@@ -197,6 +197,23 @@ model SquadScore {
   @@map("SquadScores")
 }
 
+/// The audit record of one admin override (SWR-08). Created by prisma/admin-override-table.sql.
+model AdminOverride {
+  id             String   @id @map("Id") @db.Char(36)
+  createdAtUtc   DateTime @map("CreatedAtUtc") @db.DateTime(3)
+  actorId        String   @map("ActorId") @db.VarChar(36)
+  action         String   @map("Action") @db.VarChar(40)
+  tournamentId   String   @map("TournamentId") @db.Char(36)
+  registrationId String?  @map("RegistrationId") @db.Char(36)
+  squadId        String?  @map("SquadId") @db.Char(36)
+  reason         String   @map("Reason") @db.VarChar(500)
+  beforeState    String   @map("BeforeState") @db.Text
+  afterState     String   @map("AfterState") @db.Text
+
+  @@index([tournamentId, createdAtUtc], map: "IX_AdminOverrides_Tournament")
+  @@map("AdminOverrides")
+}
+
 // Sign-in tables for Better Auth (D-98, D-100). Created by prisma/auth-tables.sql, not by Prisma.
 // Better Auth reads and writes these through its Prisma adapter; routes never query them directly.
 // Names and columns are the ones Better Auth expects, so do not rename them.

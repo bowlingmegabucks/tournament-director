@@ -43,6 +43,8 @@ Built so far (branch `tournamentLifecycleTest`, 1.0.0-rc.1): the harness, stages
 
 **Not built:** the real-payment registration delete (D-210, no bowler is left without scores), the 15 extra squad entries and about 25 extra sweeper entries, a UI refusal for the man under 50, and the run that completes a tournament with open sessions (the zero-fill path).
 
+**Not covered:** no stage refunds a sweeper entry and keeps the super sweeper (`SWR-01` to `SWR-10`). The route and web tests cover it.
+
 **Scripted refusals built (stage 5 to 8):** with entries and open sweepers, a super sweeper bowler cannot drop a sweeper (400 "Remove the Super Sweeper first") and a squad with entries is not deleted (409 with `errors`, it stays); with saved lanes in squad D, a lane count that no longer fits is a 409 and a score of 301 a 400; after squad D completes, a second complete is a 409 ("already complete") and a score and a did-not-finish flag are refused (409); once everything is complete, a bowler cannot leave or join a complete squad (400) or have a registration with scores deleted (409), and the admin cannot delete the tournament, with or without the confirm counts (409). These calls go through the page's request context, which carries the signed-in cookie (`support/refusals.ts`, `support/scriptedFailures.ts`).
 
 - **Open finding.** Once, a box on a pair sheet came up empty after its fill (a live update seemed to redraw the sheet), and the box was typed again. The helper now retries up to three times. Worth a look in the app: the sheet is meant to keep what the keeper typed.

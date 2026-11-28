@@ -100,3 +100,22 @@ At 0.4.0 the API moves to `api.bowlingmegabucks.com`, which today points to the 
 - Set `API_BASE_URL` to `https://api.bowlingmegabucks.com` and redeploy the web app.
 
 Sign-in needs this. The session is an `httpOnly` cookie (D-99), and the browser sends it from `bowlingmegabucks.com` only to an API on the same site. On `*.azurewebsites.net` it would be a third-party cookie, which Safari blocks. No one signs in to production before 0.4.0.
+
+## Off season (Free tier)
+
+Between seasons the plan can drop to F1, which saves about $12 a month (B1 Linux, East US, list price). Stopping the app saves nothing: Azure bills the plan. Run by hand, from the repo root, after `az login`:
+
+| Command                         | Does                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npm run azure:down`            | Preview: what going down would change                                                                             |
+| `npm run azure:down -- --apply` | Alert and availability test off; domain and certificate removed; Always On off; plan to F1                        |
+| `npm run azure:up`              | Preview: what coming back would change                                                                            |
+| `npm run azure:up -- --apply`   | Plan to B1; app settings restored; domain added with a new managed certificate; waits for `/ready`; monitoring on |
+
+**While down, the site is broken on purpose.** The web app calls `https://api.bowlingmegabucks.com`, so its pages, sign-in, and the registration site's calls fail. Merges to `main` still deploy.
+
+**Leave DNS alone.** `up` needs the `api` CNAME (to `app-tournamentdirector-prod-hga8gqavefcpc5b2.eastus-01.azurewebsites.net`) and the `asuid.api` TXT record at GreenGeeks. It checks the CNAME before it changes anything.
+
+**Allow time before a tournament.** The certificate can take several minutes. Both commands are safe to run again if one stops partway.
+
+The settings `up` restores are in `scripts/season.ts`: B1, one worker, Always On, HTTP/2, TLS 1.2, FTPS only, 32-bit, health check `/health`, startup `npm start`, WebSockets off, HTTPS only, client affinity off. Application settings and the Node runtime are not touched by either command. If you change any of the restored settings in Azure, change the script too.

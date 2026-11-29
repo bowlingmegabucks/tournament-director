@@ -47,7 +47,7 @@ export function AtLargeBody({
               <tr key={row.registrationId}>
                 <td className={styles.place}>{row.place}</td>
                 <td className={styles.text} data-label="Squad">
-                  {formatSquadStamp(row.squadDate)}
+                  <span className={styles.stamp}>{formatSquadStamp(row.squadDate)}</span>
                 </td>
                 <th scope="row" className={styles.who}>
                   {row.name}

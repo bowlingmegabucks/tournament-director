@@ -33,6 +33,16 @@
   text-align: start;
 }
 
+/*
+ * A squad's date and time, "11/26 09:00 AM", stays on one line where the table has room, and on
+ * paper; the name and casher cells wrap instead. Narrower tables may wrap it, so they stay narrow.
+ */
+@media print, (min-width: 56.25rem) {
+  .stamp {
+    white-space: nowrap;
+  }
+}
+
 /* The dollar mark of a bowler who already cashed on a squad (D-07). The words stay for screen readers and print. */
 .cash {
   display: inline-block;

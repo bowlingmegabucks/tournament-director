@@ -97,7 +97,6 @@ export function CompleteSessionDialog({
         <p className={styles.text}>
           <strong>{dateLabel}</strong>:{' '}
           {count === 0 ? 'no bowlers are entered.' : `${entered(count)} entered.`}
-          {kind === 'sweepers' && count > 0 && ' No scores are filled in.'}
         </p>
         {kind === 'squads' && count > 0 && <SquadLines info={info} />}
         <p className={styles.text}>This cannot be undone.</p>

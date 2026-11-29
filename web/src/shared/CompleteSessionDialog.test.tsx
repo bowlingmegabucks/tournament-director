@@ -45,8 +45,6 @@ describe('CompleteSessionDialog, a squad (SQD-15, SQD-18, D-194)', () => {
 
     expect(squadDialog()).toHaveTextContent('Sat 10/24/2026 9:00 AM: 12 bowlers are entered.')
     expect(squadDialog()).toHaveTextContent('This cannot be undone.')
-    // Only a sweeper says nothing is filled in (D-191).
-    expect(squadDialog()).not.toHaveTextContent('No scores are filled in')
   })
 
   it('tells how many get zeros and for how many games', () => {
@@ -155,12 +153,10 @@ describe('CompleteSessionDialog, a squad (SQD-15, SQD-18, D-194)', () => {
 describe('CompleteSessionDialog, a sweeper (SQD-16, D-191, D-194)', () => {
   const sweeperDialog = () => screen.getByRole('dialog', { name: 'Complete this sweeper?' })
 
-  it('says nothing is filled in', () => {
+  it('says only how many bowlers are entered', () => {
     show({ kind: 'sweepers', info: { entryCount: 9 } })
 
-    expect(sweeperDialog()).toHaveTextContent(
-      'Sat 10/24/2026 9:00 AM: 9 bowlers are entered. No scores are filled in.',
-    )
+    expect(sweeperDialog()).toHaveTextContent('Sat 10/24/2026 9:00 AM: 9 bowlers are entered.')
     expect(sweeperDialog()).toHaveTextContent('This cannot be undone.')
     expect(screen.getByRole('button', { name: 'Complete sweeper' })).toBeEnabled()
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
@@ -168,11 +164,10 @@ describe('CompleteSessionDialog, a sweeper (SQD-16, D-191, D-194)', () => {
     expect(sweeperDialog()).not.toHaveTextContent('All have scores')
   })
 
-  it('says no bowlers are entered, without the fill-in line, for an empty sweeper', () => {
+  it('says no bowlers are entered, for an empty sweeper', () => {
     show({ kind: 'sweepers', info: { entryCount: 0 } })
 
     expect(sweeperDialog()).toHaveTextContent('Sat 10/24/2026 9:00 AM: no bowlers are entered.')
-    expect(sweeperDialog()).not.toHaveTextContent('No scores are filled in')
   })
 
   it('uses a plain sentence without the zero line when the counts could not be read', () => {

@@ -228,6 +228,7 @@ describe('tournament pages', () => {
       'Seeding',
       'Live results',
       'Payouts',
+      'Reports',
       'Change tournament',
     ])
     expect(nav.getByRole('link', { name: 'At-large' })).toHaveAttribute(
@@ -401,6 +402,39 @@ describe('tournament pages', () => {
       await within(await findSidebar()).findByRole('link', { name: 'Registrations' })
       expect(
         within(await findSidebar()).queryByRole('link', { name: 'Payouts' }),
+      ).not.toBeInTheDocument()
+    })
+  })
+
+  describe('Reports link (AGE-06)', () => {
+    it('shows to a score keeper and opens the reports', async () => {
+      setMockUser(createSignedInUser({ roles: ['scoreKeeper'] }))
+      serveTournament()
+      renderApp(`/tournaments/${tournament.id}`)
+
+      expect(
+        await within(await findSidebar()).findByRole('link', { name: 'Reports' }),
+      ).toHaveAttribute('href', `/tournaments/${tournament.id}/reports`)
+    })
+
+    it('shows to a signed-in user who holds no role', async () => {
+      setMockUser(createSignedInUser({ roles: [], permissions: [] }))
+      serveTournament()
+      renderApp(`/tournaments/${tournament.id}`)
+
+      expect(
+        await within(await findSidebar()).findByRole('link', { name: 'Reports' }),
+      ).toBeVisible()
+    })
+
+    it('hides from a visitor who is signed out', async () => {
+      setMockUser(null)
+      serveTournament()
+      renderApp(`/tournaments/${tournament.id}`)
+
+      await screen.findByRole('link', { name: 'Sign in' })
+      expect(
+        within(await findSidebar()).queryByRole('link', { name: 'Reports' }),
       ).not.toBeInTheDocument()
     })
   })

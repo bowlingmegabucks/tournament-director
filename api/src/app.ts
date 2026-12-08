@@ -59,6 +59,8 @@ import type { DnfStore } from './features/dnf/store.ts'
 import { createTtlCache, LIVE_CACHE_MS } from './shared/ttlCache.ts'
 import { createAverageReadRouter, createAverageWriteRouter } from './features/averages/routes.ts'
 import type { AverageStore } from './features/averages/store.ts'
+import { createReportRouter } from './features/reports/routes.ts'
+import type { ReportStore } from './features/reports/store.ts'
 import { countUnverifiedBowlers } from './features/averages/unverifiedCount.ts'
 import type { UnverifiedCounter } from './shared/sessionCompleteRoutes.ts'
 import { createPayoutReadRouter, createPayoutWriteRouter } from './features/payouts/routes.ts'
@@ -153,6 +155,8 @@ export interface AppDependencies {
   payoutStore: PayoutStore
   /** The average checks (AVG-01): the Averages page writes them, every handicap reads the one in use (AVG-09). */
   averageStore: AverageStore
+  /** The counts the Reports tab shows (AGE-01). */
+  reportStore: ReportStore
   /** Writes a no-show move or refund (NSH-04 to NSH-06). */
   noShowStore: NoShowStore
   /** Refunds a sweeper entry and keeps the super sweeper (SWR-06). */
@@ -191,6 +195,7 @@ export function createApp({
   dnfStore,
   payoutStore,
   averageStore,
+  reportStore,
   noShowStore,
   sweeperRefundStore,
   squads,
@@ -865,6 +870,12 @@ export function createApp({
         access: { permission: 'averages.verify' }, // AVG-10, D-292: director and admin; no API key
         methods: ['PUT', 'DELETE'],
         router: createAverageWriteRouter(averageDeps, averageHooks),
+      },
+      {
+        path: '/v1/tournaments/:id/reports',
+        access: 'signedIn', // AGE-06: any signed-in user; counts only; the API key cannot reach it
+        methods: ['GET'],
+        router: createReportRouter(reportStore),
       },
       {
         path: '/v1/bowlers',

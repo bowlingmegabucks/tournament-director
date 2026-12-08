@@ -89,3 +89,14 @@
     border-inline-end: var(--border-width) solid var(--color-border);
   }
 }
+
+/* A printed page holds the page's own content: no sidebar (see also AppShell). */
+@media print {
+  .side {
+    display: none;
+  }
+
+  .content {
+    padding: 0;
+  }
+}

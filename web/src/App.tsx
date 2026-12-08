@@ -38,6 +38,7 @@ import {
   SessionPayoutsTab,
   SuperSweeperPayoutsPage,
 } from './features/payouts/EventPages'
+import { ReportsPage } from './features/reports/ReportsPage'
 import { AveragesPage } from './features/averages/AveragesPage'
 import { PayoutsPage } from './features/payouts/PayoutsPage'
 import { TournamentOverview } from './features/tournaments/TournamentOverview'
@@ -237,6 +238,14 @@ export default function App() {
             element={
               <RequirePermission permission="registrations.read">
                 <AveragesPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="reports"
+            element={
+              <RequirePermission>
+                <ReportsPage />
               </RequirePermission>
             }
           />

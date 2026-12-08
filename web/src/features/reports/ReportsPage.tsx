@@ -1,0 +1,130 @@
+import { useState } from 'react'
+import { useOutletContext, useParams } from 'react-router'
+import { Loading } from '../../shared/Loading'
+import { QueryError } from '../../shared/QueryError'
+import { Toast } from '../../shared/Toast'
+import { displayDate } from '../../shared/dateText'
+import { TournamentNotFoundError } from '../../shared/tournamentQuery'
+import type { Tournament } from '../tournaments/types'
+import styles from './Reports.module.css'
+import { ageLabel } from './sheetRows'
+import { useAgeReport } from './useAgeReport'
+
+/**
+ * The Reports tab (AGE-06): any signed-in user opens it. The first report is the count of bowlers
+ * and entries by age on the tournament's start date. It prints from the browser and downloads as
+ * an Excel file (AGE-07, AGE-08). The table holds counts only: no names, no birth dates.
+ */
+export function ReportsPage() {
+  // Stryker disable next-line StringLiteral: the route always has an :id; this only satisfies the type.
+  const { id = '' } = useParams()
+  const tournament = useOutletContext<Tournament>()
+  const { data, isPending, error, refetch } = useAgeReport(id)
+  const [failure, setFailure] = useState<string>()
+
+  const download = () => {
+    if (!data) return
+    setFailure(undefined)
+    import('./exportXlsx')
+      .then(({ downloadAgeSheet }) => downloadAgeSheet(data, tournament.name))
+      .catch(() => {
+        setFailure('The Excel file could not be made. Try again.')
+      })
+  }
+
+  let body
+  if (isPending) {
+    body = <Loading label="Loading report…" rows={5} />
+  } else if (error) {
+    body =
+      error instanceof TournamentNotFoundError ? (
+        <p>This tournament does not exist. It may have been removed.</p>
+      ) : (
+        <QueryError
+          error={error}
+          onRetry={() => {
+            void refetch()
+          }}
+        />
+      )
+  } else if (data.rows.length === 0) {
+    body = <p>No one has registered yet, so there is nothing to count.</p>
+  } else {
+    body = (
+      <>
+        <p className={styles.asOf}>
+          Ages as of {displayDate(data.asOf)}, the first day of bowling.
+        </p>
+        <table className={styles.table}>
+          <caption className={styles.caption}>Bowlers and entries by age</caption>
+          <thead>
+            <tr>
+              <th scope="col">Age</th>
+              <th scope="col" className={styles.num}>
+                Bowlers
+              </th>
+              <th scope="col" className={styles.num}>
+                Squad entries
+              </th>
+              <th scope="col" className={styles.num}>
+                Sweeper entries
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((row) => (
+              <tr key={row.age ?? 'none'}>
+                <th scope="row">{ageLabel(row.age)}</th>
+                <td className={styles.num}>{row.bowlers}</td>
+                <td className={styles.num}>{row.squadEntries}</td>
+                <td className={styles.num}>{row.sweeperEntries}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td className={styles.num}>{data.total.bowlers}</td>
+              <td className={styles.num}>{data.total.squadEntries}</td>
+              <td className={styles.num}>{data.total.sweeperEntries}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <title>Reports · Tournament Director</title>
+      <h1>Reports</h1>
+      <h2 className={styles.heading}>Bowlers and entries by age</h2>
+      {failure && (
+        <Toast
+          kind="error"
+          onDismiss={() => {
+            setFailure(undefined)
+          }}
+        >
+          {failure}
+        </Toast>
+      )}
+      {data && data.rows.length > 0 && (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            onClick={() => {
+              window.print()
+            }}
+          >
+            Print
+          </button>
+          <button type="button" onClick={download}>
+            Download Excel file
+          </button>
+        </div>
+      )}
+      {body}
+    </>
+  )
+}

@@ -1,6 +1,6 @@
 dist
 coverage
-reports
+/reports
 .stryker-tmp
 public/mockServiceWorker.js
 package-lock.json

@@ -24,6 +24,7 @@ import { createDemoGamesView, createDemoScoresWithSaves, mockScoreChange } from 
 import { authHandlers } from './authHandlers'
 import { userHandlers } from './userHandlers'
 import { createAverageHandlers } from './averageHandlers'
+import { reportHandlers } from './reportHandlers'
 import { createNoShowHandlers } from './noShowHandlers'
 import { createPayoutHandlers } from './payoutHandlers'
 import { createRegistrationHandlers } from './registrationHandlers'
@@ -525,6 +526,7 @@ export const handlers = [
   ...createRegistrationHandlers({ tournaments, divisions, squads, sweepers, registrations }),
   ...createPayoutHandlers(),
   ...createAverageHandlers({ divisions, registrations }),
+  ...reportHandlers,
   http.get('/v1/tournaments', () => HttpResponse.json({ tournaments })),
   // TRN-19: the browser has checked the rules; the mock only refuses a duplicate, as the API does.
   http.post('/v1/tournaments', async ({ request }) => {

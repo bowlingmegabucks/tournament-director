@@ -108,7 +108,7 @@ function setSku(deps: Dependencies, sku: string): void {
   ])
 }
 
-export async function takeDown(deps: Dependencies): Promise<void> {
+export function takeDown(deps: Dependencies): void {
   setMonitoring(deps, false)
 
   const hostname = boundHostname(deps)
@@ -158,7 +158,7 @@ export async function takeDown(deps: Dependencies): Promise<void> {
 
 async function until<T>(
   deps: Dependencies,
-  attempt: () => Promise<T | undefined>,
+  attempt: () => Promise<T | undefined> | T | undefined,
   tries: number,
   failure: string,
 ): Promise<T> {
@@ -244,7 +244,7 @@ export async function bringUp(deps: Dependencies): Promise<void> {
       deps.log('waiting for the certificate (this can take several minutes)')
       issued = await until(
         deps,
-        async () => certificate(deps),
+        () => certificate(deps),
         80,
         'The certificate did not arrive in 20 minutes. Run again later.',
       )

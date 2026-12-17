@@ -54,7 +54,7 @@ describe('takeDown', () => {
   it('silences monitoring, removes the domain, then moves to Free', async () => {
     const { deps, changes } = fake({ hostnames: [bound], certificates: [[cert]] })
 
-    await takeDown(deps)
+    takeDown(deps)
 
     assert.deepEqual(verbs(changes), [
       'monitor metrics alert update',
@@ -71,7 +71,7 @@ describe('takeDown', () => {
   it('skips the domain and certificate when they are already gone', async () => {
     const { deps, changes } = fake()
 
-    await takeDown(deps)
+    takeDown(deps)
 
     assert.deepEqual(verbs(changes), [
       'monitor metrics alert update',
@@ -88,7 +88,7 @@ describe('takeDown', () => {
       apply: false,
     })
 
-    await takeDown(deps)
+    takeDown(deps)
 
     assert.deepEqual(changes, [])
     assert.ok(logs.includes('would move the plan to F1'))

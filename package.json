@@ -16,7 +16,7 @@
     "azure:down": "node scripts/setSeason.ts down",
     "azure:up": "node scripts/setSeason.ts up",
     "test:scripts": "node --test \"scripts/*.test.ts\"",
-    "test:scripts:coverage": "mkdir -p scripts/coverage && node --test --experimental-test-coverage --test-coverage-include=scripts/version.ts --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=scripts/coverage/lcov.info \"scripts/*.test.ts\"",
+    "test:scripts:coverage": "mkdir -p scripts/coverage && node --test --experimental-test-coverage --test-coverage-include=scripts/version.ts --test-coverage-include=scripts/season.ts --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=scripts/coverage/lcov.info \"scripts/*.test.ts\"",
     "format:scripts": "prettier --write scripts",
     "format:scripts:check": "prettier --check scripts",
     "check": "npm run test:scripts && npm run format:scripts:check && npm --prefix api run lint && npm --prefix api run format:check && npm --prefix api run typecheck && npm --prefix api test && npm --prefix web run lint && npm --prefix web run format:check && npm --prefix web run typecheck && npm --prefix web test"

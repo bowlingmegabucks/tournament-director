@@ -1,6 +1,7 @@
 // Run by hand only: `npm run azure:down` or `npm run azure:up`, under your own `az login`.
 // Previews by default. Add `-- --apply` to make the changes; it asks you to type the direction.
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { resolveCname } from 'node:dns/promises'
 import { createInterface } from 'node:readline/promises'
 import { bringUp, takeDown, type Dependencies, type Direction } from './season.ts'
@@ -30,9 +31,18 @@ if (apply) {
   }
 }
 
+// A fixed path, so a writable directory on PATH cannot supply a different `az`.
+const azPath = ['/opt/homebrew/bin/az', '/usr/local/bin/az', '/usr/bin/az'].find((path) =>
+  existsSync(path),
+)
+if (!azPath) {
+  console.error('Install the Azure CLI (az) in /opt/homebrew/bin, /usr/local/bin, or /usr/bin.')
+  process.exit(1)
+}
+
 const deps: Dependencies = {
   az: (args) =>
-    execFileSync('az', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }),
+    execFileSync(azPath, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }),
   resolveCname,
   status: async (url) => {
     try {

@@ -6,6 +6,7 @@ import { Toast } from '../../shared/Toast'
 import { displayDate } from '../../shared/dateText'
 import { TournamentNotFoundError } from '../../shared/tournamentQuery'
 import type { Tournament } from '../tournaments/types'
+import type { AgeReport } from './types'
 import styles from './Reports.module.css'
 import { ageLabel } from './sheetRows'
 import { useAgeReport } from './useAgeReport'
@@ -25,11 +26,10 @@ export function ReportsPage() {
   // A failed reload keeps the report already on screen. A tournament that is gone does not.
   const report = error instanceof TournamentNotFoundError ? undefined : data
 
-  const download = () => {
-    if (!report) return
+  const download = (current: AgeReport) => {
     setFailure(undefined)
     import('./exportXlsx')
-      .then(({ downloadAgeSheet }) => downloadAgeSheet(report, tournament.name))
+      .then(({ downloadAgeSheet }) => downloadAgeSheet(current, tournament.name))
       .catch(() => {
         setFailure('The Excel file could not be made. Try again.')
       })
@@ -124,7 +124,12 @@ export function ReportsPage() {
           >
             Print
           </button>
-          <button type="button" onClick={download}>
+          <button
+            type="button"
+            onClick={() => {
+              download(report)
+            }}
+          >
             Download Excel file
           </button>
         </div>

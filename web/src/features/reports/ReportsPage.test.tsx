@@ -192,6 +192,18 @@ describe('the Reports page (AGE-01 to AGE-08)', () => {
     expect(await screen.findByRole('table')).toBeVisible()
   })
 
+  it('says so when the tournament is gone by the time the report is read', async () => {
+    setMockUser(createSignedInUser({ roles: ['director'] }))
+    serve(() => HttpResponse.json({ message: 'Tournament not found' }, { status: 404 }))
+
+    open()
+
+    expect(
+      await screen.findByText('This tournament does not exist. It may have been removed.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
   it('sends a signed-out visitor to sign in (AGE-06)', async () => {
     setMockUser(null)
     serve()

@@ -96,7 +96,7 @@ export function ReportsPage() {
   }
 
   return (
-    <>
+    <div className={styles.sheet}>
       <title>Reports · Tournament Director</title>
       <h1>Reports</h1>
       <h2 className={styles.heading}>Bowlers and entries by age</h2>
@@ -114,6 +114,7 @@ export function ReportsPage() {
         <div className={styles.actions}>
           <button
             type="button"
+            className={styles.secondary}
             onClick={() => {
               window.print()
             }}
@@ -126,6 +127,6 @@ export function ReportsPage() {
         </div>
       )}
       {body}
-    </>
+    </div>
   )
 }

@@ -148,6 +148,15 @@ for (const colorScheme of colorSchemes) {
       await expectNoViolations(page)
     })
 
+    test('reports page has no WCAG 2.2 AA violations', async ({ page }) => {
+      await openTournamentsSignedIn(page)
+      await page.getByRole('article').first().getByRole('link').click()
+      await menuLink(page, 'Reports')
+      await expect(page.getByRole('table', { name: 'Bowlers and entries by age' })).toBeVisible()
+
+      await expectNoViolations(page)
+    })
+
     test('new tournament form has no WCAG 2.2 AA violations', async ({ page }) => {
       await openTournamentsSignedIn(page)
       await page.getByRole('link', { name: 'New tournament' }).click()

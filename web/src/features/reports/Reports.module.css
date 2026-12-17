@@ -13,6 +13,12 @@
   margin-block-end: var(--space-4);
 }
 
+/* One primary button per view: Download is it, Print is the second. */
+.secondary {
+  background: transparent;
+  color: var(--color-accent);
+}
+
 .caption {
   position: absolute;
   inline-size: 1px;
@@ -59,5 +65,18 @@
 
   .table {
     max-inline-size: none;
+  }
+
+  /* Black on white in both themes (D-63). */
+  .sheet,
+  .sheet .asOf,
+  .sheet .table thead th {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .sheet .table th,
+  .sheet .table td {
+    border-color: var(--color-ink);
   }
 }

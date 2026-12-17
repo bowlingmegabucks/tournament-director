@@ -92,6 +92,11 @@
 
 /* A printed page holds the page's own content: no sidebar (see also AppShell). */
 @media print {
+  /* One column: with the sidebar gone, the grid would put the content in its narrow track. */
+  .shell {
+    display: block;
+  }
+
   .side {
     display: none;
   }

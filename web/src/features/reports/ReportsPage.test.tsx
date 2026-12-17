@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { setMockUser } from '../../mocks/authHandlers'
 import { createSignedInUser, createTournament } from '../../mocks/data'
 import { server } from '../../mocks/server'
@@ -99,6 +99,54 @@ describe('the Reports page (AGE-01 to AGE-08)', () => {
     expect(await screen.findByText('The Excel file could not be made. Try again.')).toBeVisible()
   })
 
+  it('clears the old message when the download is tried again (AGE-08)', async () => {
+    const user = userEvent.setup()
+    download.mockRejectedValueOnce(new Error('boom'))
+    setMockUser(createSignedInUser({ roles: ['director'] }))
+    serve()
+    open()
+    const button = await screen.findByRole('button', { name: 'Download Excel file' })
+    await user.click(button)
+    await screen.findByText('The Excel file could not be made. Try again.')
+
+    await user.click(button)
+
+    expect(
+      screen.queryByText('The Excel file could not be made. Try again.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('lets the user dismiss the download message', async () => {
+    const user = userEvent.setup()
+    download.mockRejectedValue(new Error('boom'))
+    setMockUser(createSignedInUser({ roles: ['director'] }))
+    serve()
+    open()
+    await user.click(await screen.findByRole('button', { name: 'Download Excel file' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Dismiss' }))
+
+    expect(
+      screen.queryByText('The Excel file could not be made. Try again.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows that the report is loading', async () => {
+    setMockUser(createSignedInUser({ roles: ['director'] }))
+    server.use(
+      http.get('/v1/tournaments/:id', () => HttpResponse.json({ tournament })),
+      http.get(`/v1/tournaments/${tournament.id}/reports/age`, async () => {
+        await delay('infinite')
+        return HttpResponse.json(report)
+      }),
+    )
+
+    open()
+
+    expect(await screen.findByText('Loading report…')).toBeVisible()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
   it('prints the page (AGE-07)', async () => {
     const user = userEvent.setup()
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined)
@@ -138,7 +186,10 @@ describe('the Reports page (AGE-01 to AGE-08)', () => {
     expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent(
       'Failed to load the age report (500)',
     )
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible()
+    serve()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('table')).toBeVisible()
   })
 
   it('sends a signed-out visitor to sign in (AGE-06)', async () => {

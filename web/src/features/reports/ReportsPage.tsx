@@ -73,6 +73,7 @@ export function ReportsPage() {
           </thead>
           <tbody>
             {data.rows.map((row) => (
+              // Stryker disable next-line StringLiteral,LogicalOperator: a list key; nothing shows it
               <tr key={row.age ?? 'none'}>
                 <th scope="row">{ageLabel(row.age)}</th>
                 <td className={styles.num}>{row.bowlers}</td>

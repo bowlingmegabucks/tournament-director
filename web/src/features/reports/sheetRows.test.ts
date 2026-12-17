@@ -42,6 +42,10 @@ describe('ageFileName', () => {
     expect(ageFileName('Spring Open 2026!')).toBe('spring-open-2026-age-report.xlsx')
   })
 
+  it('joins a run of other characters into one dash and trims the ends', () => {
+    expect(ageFileName(' -- Spring  &  Open! ')).toBe('spring-open-age-report.xlsx')
+  })
+
   it('falls back when the name has no letters or digits', () => {
     expect(ageFileName('???')).toBe('tournament-age-report.xlsx')
   })

@@ -34,6 +34,6 @@ export function ageFileName(tournamentName: string): string {
   const slug = tournamentName
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
+    .replaceAll(/^-|-$/g, '')
   return `${slug === '' ? 'tournament' : slug}-age-report.xlsx`
 }

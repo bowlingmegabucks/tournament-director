@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useParams } from 'react-router'
 import { Can } from '../auth/Can'
+import { useMe } from '../auth/useMe'
 import { Loading } from '../../shared/Loading'
 import { Page } from '../../shared/Page'
 import { QueryError } from '../../shared/QueryError'
@@ -18,6 +19,8 @@ export function TournamentLayout() {
   // Stryker disable next-line StringLiteral: the route always has an :id; this only satisfies the type.
   const { id = '' } = useParams()
   const { data, isPending, error, refetch } = useTournament(id)
+  // Any signed-in user, whatever the role (AGE-06): the Reports tab asks for a sign-in only.
+  const signedIn = useMe().data?.user != null
   const titleId = useId()
   const menuId = useId()
   // Phone only: the menu starts closed so the page is the first thing on screen. CSS ignores it on wider screens.
@@ -141,6 +144,13 @@ export function TournamentLayout() {
                 </NavLink>
               </li>
             </Can>
+            {signedIn && (
+              <li>
+                <NavLink onClick={closeMenu} to={`/tournaments/${data.id}/reports`}>
+                  Reports
+                </NavLink>
+              </li>
+            )}
           </ul>
           <p>
             <Link onClick={closeMenu} to="/tournaments">

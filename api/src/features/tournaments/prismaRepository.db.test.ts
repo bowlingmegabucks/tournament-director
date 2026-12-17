@@ -102,7 +102,7 @@ describe('Prisma tournament repository', () => {
     const wanted = createTournament()
     await insert(wanted)
     await client.$executeRawUnsafe(
-      'UPDATE Tournaments SET FinalsRatio = 7.5, SuperSweperCashRatio = 4.5 WHERE Id = ?',
+      'UPDATE Tournaments SET FinalsRatio = 7.5, SuperSweeperCashRatio = 4.5 WHERE Id = ?',
       wanted.id,
     )
     const { repository } = setup()

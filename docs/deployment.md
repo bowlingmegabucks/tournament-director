@@ -75,6 +75,10 @@ Run `api/prisma/admin-override-table.sql` once on the production database **befo
 
 Run `api/prisma/smart-scholarship-column.sql` once on the production database **before the deploy that ships SMART scholarships**. It adds `Registrations.SmartScholarship` if it is missing, so running it again is safe. It is required for existing pages: without the column, the registrations list and desk registration fail, the payout pages answer `503`, and results show no payout amounts. The vendor routes read registrations too, so run it first. Locally: `docker exec -i tournament-director-db mariadb -uroot -p<password> <database> < api/prisma/smart-scholarship-column.sql`.
 
+### Database script for the column rename (legacy issue #101)
+
+Run `api/prisma/super-sweeper-ratio-column.sql` once on the production database **as you deploy 1.0.0**. It renames `Tournaments.SuperSweperCashRatio` to `SuperSweeperCashRatio`; running it again is safe. Unlike the other scripts, this one breaks the running API: the old API reads only the old name, and the new one only the new name. So run it just before the merge to `main`, outside a tournament, and expect tournament pages to fail until `deploy-api` finishes. To roll back the API, rename the column back first. Anything else that reads this column by its old name stops working. Locally: `docker exec -i tournament-director-db mariadb -uroot -p<password> <database> < api/prisma/super-sweeper-ratio-column.sql`.
+
 ### Database script for average checks (D-287)
 
 Run `api/prisma/average-tables.sql` once on the production database **before the deploy that ships average verification**. It creates `AverageVerifications` if it is missing, so running it again is safe, and it touches no legacy table (no foreign key: our delete routes remove the row). Without it the Averages routes answer `503`, and so do the lane page, recap sheets, results, and the registrations list, which read the checks to work out handicap and the "Avg not verified" chip. So run it before the deploy, not after. Same way as the other scripts. Locally: `docker exec -i tournament-director-db mariadb -uroot -p<password> <database> < api/prisma/average-tables.sql`. The new permission `averages.verify` reaches the director and the admin with no role change (D-292). The vendor routes start refusing a handicap-division registration with no average (VC-08, D-289): send the registration site the note in [registration-api.md](requirements/registration-api.md#vendor-notes-to-send) first.
@@ -93,10 +97,29 @@ The lane page keeps itself fresh over server-sent events: `GET /v1/tournaments/{
 
 ### Custom domain (0.4.0)
 
-At 0.4.0 the API moves to `api.bowlingmegabucks.com`, which today points to the legacy API. Changing that DNS record is the vendor cutover. Steps:
+At 0.4.0 the API moved to `api.bowlingmegabucks.com`. That DNS record now points to this API, not the legacy one, so the vendor cutover is done. The steps were:
 
 - The plan is already Basic (B1), which allows a custom domain (the Free tier does not) and has Always On.
 - Add the domain to the Web App (a CNAME to the default domain, plus the `asuid` TXT record) and bind a free App Service managed certificate.
 - Set `API_BASE_URL` to `https://api.bowlingmegabucks.com` and redeploy the web app.
 
 Sign-in needs this. The session is an `httpOnly` cookie (D-99), and the browser sends it from `bowlingmegabucks.com` only to an API on the same site. On `*.azurewebsites.net` it would be a third-party cookie, which Safari blocks. No one signs in to production before 0.4.0.
+
+## Off season (Free tier)
+
+Between seasons the plan can drop to F1, which saves about $12 a month (B1 Linux, East US, list price). Stopping the app saves nothing: Azure bills the plan. Run by hand, from the repo root, after `az login`:
+
+| Command                         | Does                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npm run azure:down`            | Preview: what going down would change                                                                             |
+| `npm run azure:down -- --apply` | Alert and availability test off; domain and certificate removed; Always On off; plan to F1                        |
+| `npm run azure:up`              | Preview: what coming back would change                                                                            |
+| `npm run azure:up -- --apply`   | Plan to B1; app settings restored; domain added with a new managed certificate; waits for `/ready`; monitoring on |
+
+**While down, the site is broken on purpose.** The web app calls `https://api.bowlingmegabucks.com`, so its pages, sign-in, and the registration site's calls fail. Merges to `main` still deploy.
+
+**Leave DNS alone.** `up` needs the `api` CNAME (to `app-tournamentdirector-prod-hga8gqavefcpc5b2.eastus-01.azurewebsites.net`) and the `asuid.api` TXT record at GreenGeeks. It checks the CNAME before it changes anything.
+
+**Allow time before a tournament.** The certificate can take several minutes. Both commands are safe to run again if one stops partway.
+
+The settings `up` restores are in `scripts/season.ts`: B1, one worker, Always On, HTTP/2, TLS 1.2, FTPS only, 32-bit, health check `/health`, startup `npm start`, WebSockets off, HTTPS only, client affinity off. Application settings and the Node runtime are not touched by either command. If you change any of the restored settings in Azure, change the script too.

@@ -4,6 +4,7 @@ import { createApp } from './app.ts'
 import { createPrismaScoreWriter } from './features/scores/prismaScoreWriter.ts'
 import { createPrismaDnfStore } from './features/dnf/prismaStore.ts'
 import { createPrismaAverageStore } from './features/averages/prismaStore.ts'
+import { createPrismaReportStore } from './features/reports/prismaStore.ts'
 import { createPrismaPayoutStore } from './features/payouts/prismaStore.ts'
 import { createPrismaSkipStore } from './features/skip/prismaStore.ts'
 import { createPrismaLaneWriter } from './features/lanes/prismaWriter.ts'
@@ -75,6 +76,7 @@ const app = createApp({
   dnfStore: createPrismaDnfStore(database, logger),
   payoutStore: createPrismaPayoutStore(database, logger),
   averageStore: createPrismaAverageStore(database, logger),
+  reportStore: createPrismaReportStore(database, logger),
   noShowStore: createPrismaNoShowStore(database, logger),
   sweeperRefundStore: createPrismaSweeperRefundStore(database, logger),
   squads: createPrismaSquadRepository(database, logger),

@@ -64,3 +64,11 @@
   border-block-end: 3px solid var(--color-accent);
   font-weight: 600;
 }
+
+/* A printed page holds the page's own content: no logo or menu. */
+@media print {
+  .header,
+  .nav {
+    display: none;
+  }
+}

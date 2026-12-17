@@ -19,6 +19,7 @@ import { createInMemoryScoreRepository } from '../features/scores/repository.ts'
 import { createInMemoryScoreWriter } from '../features/scores/scoreWriter.ts'
 import { createInMemoryDnfStore } from '../features/dnf/store.ts'
 import { createInMemoryAverageStore } from '../features/averages/store.ts'
+import { createInMemoryReportStore } from '../features/reports/store.ts'
 import { createInMemoryPayoutStore } from '../features/payouts/store.ts'
 import { createInMemorySkipStore } from '../features/skip/store.ts'
 import { createInMemorySquadRepository } from '../features/squads/repository.ts'
@@ -51,6 +52,7 @@ export function createTestApp(overrides: Partial<AppDependencies> = {}): Express
     dnfStore: createInMemoryDnfStore().store,
     payoutStore: createInMemoryPayoutStore().store,
     averageStore: createInMemoryAverageStore([]),
+    reportStore: createInMemoryReportStore([]),
     noShowStore: createInMemoryNoShowStore().store,
     sweeperRefundStore: createInMemorySweeperRefundStore().store,
     squads: createInMemorySquadRepository([]),

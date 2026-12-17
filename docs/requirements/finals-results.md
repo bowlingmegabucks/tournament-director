@@ -6,7 +6,7 @@ The three views span the tournament, so they are not tabs of a squad. At-large a
 
 ## Fields
 
-No new stored data. The results are computed on each request from the squads, sweepers, divisions, registrations, and saved scores. One new read: the tournament's finals ratio and super sweeper cash ratio (`TournamentRepository.getRatios`; the Prisma model gained the `SuperSweperCashRatio` column, mapped with `@map`).
+No new stored data. The results are computed on each request from the squads, sweepers, divisions, registrations, and saved scores. One new read: the tournament's finals ratio and super sweeper cash ratio (`TournamentRepository.getRatios`; the Prisma model gained the `SuperSweeperCashRatio` column, mapped with `@map`).
 
 | Field               | Source                                                                          | Notes                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |

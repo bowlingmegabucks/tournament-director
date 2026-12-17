@@ -1,6 +1,6 @@
 dist
 coverage
-reports
+/reports
 .stryker-tmp
 package-lock.json
 src/generated

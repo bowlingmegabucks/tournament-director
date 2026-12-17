@@ -54,6 +54,7 @@ What the user sees and can do.
 | Average verification (Averages page, verify and adjust, marker)         | [averages.md](averages.md)                       |
 | No-shows after a squad is complete (move, refund, forced advancer)      | [no-shows.md](no-shows.md)                       |
 | Refund a sweeper entry and keep the super sweeper                       | [sweeper-refunds.md](sweeper-refunds.md)         |
+| Reports tab (bowlers and entries by age, print, Excel)                  | [reports.md](reports.md)                         |
 | Lane assignments (page, drag, portal, lanes out of play)                | [lane-assignments.md](lane-assignments.md)       |
 | Recap sheets (preview, print, the cross, QR code)                       | [recap-sheets.md](recap-sheets.md)               |
 | Scores (view)                                                           | [scores.md](scores.md)                           |

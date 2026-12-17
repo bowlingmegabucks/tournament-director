@@ -121,7 +121,7 @@ describe('seedUsers', () => {
       await seedTournaments(client)
       await client.$executeRaw`
         INSERT INTO Tournaments
-          (Id, Name, Start, End, EntryFee, Games, FinalsRatio, CashRatio, SuperSweperCashRatio,
+          (Id, Name, Start, End, EntryFee, Games, FinalsRatio, CashRatio, SuperSweeperCashRatio,
            BowlingCenter, Completed)
         VALUES ('11111111-2222-4333-8444-555555555555', 'Real', NOW(), NOW(), 50, 6, 7.0, 5.0, 5.0,
                 'Real Lanes', 0)`

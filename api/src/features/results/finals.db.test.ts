@@ -95,7 +95,7 @@ describe('finals results on a real database', () => {
 
   it('answers 422 for the legacy super sweeper cash ratio of 0 (D-17)', async () => {
     await client.$executeRawUnsafe(
-      'UPDATE Tournaments SET SuperSweperCashRatio = 0 WHERE Id = ?',
+      'UPDATE Tournaments SET SuperSweeperCashRatio = 0 WHERE Id = ?',
       tournamentId,
     )
 

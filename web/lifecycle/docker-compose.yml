@@ -5,7 +5,7 @@ name: tournament-director-lifecycle
 
 services:
   database:
-    image: mariadb:11.4.13
+    image: mariadb:11.4.14
     environment:
       MARIADB_DATABASE: lifecycle
       MARIADB_USER: lifecycle

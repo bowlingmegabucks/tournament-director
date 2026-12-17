@@ -48,7 +48,7 @@ export function SeedingBody({ division }: Readonly<{ division: SeedingDivision }
               <tr key={item.row.registrationId}>
                 <td className={styles.place}>#{item.row.seed}</td>
                 <td className={styles.text} data-label="Squad">
-                  {formatSquadStamp(item.row.squadDate)}
+                  <span className={styles.stamp}>{formatSquadStamp(item.row.squadDate)}</span>
                 </td>
                 <th scope="row" className={styles.who}>
                   {item.row.name}

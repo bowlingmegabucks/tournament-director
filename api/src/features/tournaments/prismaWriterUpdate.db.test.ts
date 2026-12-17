@@ -26,7 +26,7 @@ describe('Prisma tournament writer: update (TRN-24 to TRN-27, D-127 to D-130)', 
     const [row] = await client.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT Name, DATE_FORMAT(Start, '%Y-%m-%d %H:%i:%s') AS Start,
               DATE_FORMAT(End, '%Y-%m-%d %H:%i:%s') AS End, EntryFee, Games, FinalsRatio, CashRatio,
-              SuperSweperCashRatio, BowlingCenter, Completed
+              SuperSweeperCashRatio, BowlingCenter, Completed
          FROM Tournaments WHERE Id = ?`,
       id,
     )
@@ -108,7 +108,7 @@ describe('Prisma tournament writer: update (TRN-24 to TRN-27, D-127 to D-130)', 
 
     await writer().update(id, { name: 'Old, renamed' })
 
-    expect(Number((await stored(id))?.['SuperSweperCashRatio'])).toBe(0)
+    expect(Number((await stored(id))?.['SuperSweeperCashRatio'])).toBe(0)
   })
 
   describe('complete (TRN-25, D-130)', () => {

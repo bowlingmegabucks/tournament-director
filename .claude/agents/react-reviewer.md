@@ -2,7 +2,7 @@
 name: react-reviewer
 description: Reviews React and TypeScript changes in web/ against this repo's standards (components vs hooks, TanStack Query, effects, state, accessibility, tokens). Reports only; never edits. Use after you build or change a component, hook, or data view in web/.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: inherit
 skills:
   - react-patterns
   - typescript-standards

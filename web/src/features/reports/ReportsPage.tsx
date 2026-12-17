@@ -22,11 +22,14 @@ export function ReportsPage() {
   const { data, isPending, error, refetch } = useAgeReport(id)
   const [failure, setFailure] = useState<string>()
 
+  // A failed reload keeps the report already on screen. A tournament that is gone does not.
+  const report = error instanceof TournamentNotFoundError ? undefined : data
+
   const download = () => {
-    if (!data) return
+    if (!report) return
     setFailure(undefined)
     import('./exportXlsx')
-      .then(({ downloadAgeSheet }) => downloadAgeSheet(data, tournament.name))
+      .then(({ downloadAgeSheet }) => downloadAgeSheet(report, tournament.name))
       .catch(() => {
         setFailure('The Excel file could not be made. Try again.')
       })
@@ -35,7 +38,7 @@ export function ReportsPage() {
   let body
   if (isPending) {
     body = <Loading label="Loading report…" rows={5} />
-  } else if (error) {
+  } else if (error && !report) {
     body =
       error instanceof TournamentNotFoundError ? (
         <p>This tournament does not exist. It may have been removed.</p>
@@ -47,13 +50,13 @@ export function ReportsPage() {
           }}
         />
       )
-  } else if (data.rows.length === 0) {
+  } else if (!report || report.rows.length === 0) {
     body = <p>No one has registered yet, so there is nothing to count.</p>
   } else {
     body = (
       <>
         <p className={styles.asOf}>
-          Ages as of {displayDate(data.asOf)}, the first day of bowling.
+          Ages as of {displayDate(report.asOf)}, the first day of bowling.
         </p>
         <table className={styles.table}>
           <caption className={styles.caption}>Bowlers and entries by age</caption>
@@ -72,7 +75,7 @@ export function ReportsPage() {
             </tr>
           </thead>
           <tbody>
-            {data.rows.map((row) => (
+            {report.rows.map((row) => (
               // Stryker disable next-line StringLiteral,LogicalOperator: a list key; nothing shows it
               <tr key={row.age ?? 'none'}>
                 <th scope="row">{ageLabel(row.age)}</th>
@@ -85,9 +88,9 @@ export function ReportsPage() {
           <tfoot>
             <tr>
               <th scope="row">Total</th>
-              <td className={styles.num}>{data.total.bowlers}</td>
-              <td className={styles.num}>{data.total.squadEntries}</td>
-              <td className={styles.num}>{data.total.sweeperEntries}</td>
+              <td className={styles.num}>{report.total.bowlers}</td>
+              <td className={styles.num}>{report.total.squadEntries}</td>
+              <td className={styles.num}>{report.total.sweeperEntries}</td>
             </tr>
           </tfoot>
         </table>
@@ -110,7 +113,7 @@ export function ReportsPage() {
           {failure}
         </Toast>
       )}
-      {data && data.rows.length > 0 && (
+      {report && report.rows.length > 0 && (
         <div className={styles.actions}>
           <button
             type="button"

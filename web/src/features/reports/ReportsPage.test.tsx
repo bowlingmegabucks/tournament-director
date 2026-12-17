@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
+import { focusManager } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { setMockUser } from '../../mocks/authHandlers'
@@ -34,6 +35,16 @@ const open = () => renderApp(`/tournaments/${tournament.id}/reports`)
 beforeEach(() => {
   download.mockReset()
   download.mockResolvedValue(undefined)
+})
+
+/** What coming back to the tab does: every stale read runs again. */
+function returnToTab() {
+  focusManager.setFocused(false)
+  focusManager.setFocused(true)
+}
+
+afterEach(() => {
+  focusManager.setFocused(undefined)
 })
 
 describe('the Reports page (AGE-01 to AGE-08)', () => {
@@ -190,6 +201,43 @@ describe('the Reports page (AGE-01 to AGE-08)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByRole('table')).toBeVisible()
+  })
+
+  it('keeps the report on screen when a reload fails', async () => {
+    setMockUser(createSignedInUser({ roles: ['director'] }))
+    serve()
+    open()
+    await screen.findByRole('table')
+    let reloads = 0
+    serve(() => {
+      reloads += 1
+      return HttpResponse.json({ message: 'down' }, { status: 500 })
+    })
+
+    returnToTab()
+
+    // The page asks twice before it gives up (D-51).
+    await waitFor(() => expect(reloads).toBe(2), { timeout: 4000 })
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(screen.getByRole('table')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Print' })).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('drops the report and its buttons when a reload finds no tournament', async () => {
+    setMockUser(createSignedInUser({ roles: ['director'] }))
+    serve()
+    open()
+    await screen.findByRole('table')
+    serve(() => HttpResponse.json({ message: 'Tournament not found' }, { status: 404 }))
+
+    returnToTab()
+
+    expect(
+      await screen.findByText('This tournament does not exist. It may have been removed.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Print' })).not.toBeInTheDocument()
   })
 
   it('says so when the tournament is gone by the time the report is read', async () => {

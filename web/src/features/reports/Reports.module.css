@@ -41,6 +41,14 @@
   text-align: start;
 }
 
+/* A 320px phone: less space in the cells, so the four columns stay inside the page. */
+@media (max-width: 25rem) {
+  .table th,
+  .table td {
+    padding-inline: var(--space-2);
+  }
+}
+
 .table thead th {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);

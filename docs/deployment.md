@@ -97,7 +97,7 @@ The lane page keeps itself fresh over server-sent events: `GET /v1/tournaments/{
 
 ### Custom domain (0.4.0)
 
-At 0.4.0 the API moves to `api.bowlingmegabucks.com`, which today points to the legacy API. Changing that DNS record is the vendor cutover. Steps:
+At 0.4.0 the API moved to `api.bowlingmegabucks.com`. That DNS record now points to this API, not the legacy one, so the vendor cutover is done. The steps were:
 
 - The plan is already Basic (B1), which allows a custom domain (the Free tier does not) and has Always On.
 - Add the domain to the Web App (a CNAME to the default domain, plus the `asuid` TXT record) and bind a free App Service managed certificate.

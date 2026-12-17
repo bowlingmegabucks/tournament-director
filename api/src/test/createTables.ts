@@ -10,6 +10,7 @@ import { legacySchemaSql } from './legacySchema.ts'
 import { payoutSchemaSql } from './payoutSchema.ts'
 import { scoreSchemaSql } from './scoreSchema.ts'
 import { smartScholarshipSchemaSql } from './smartScholarshipSchema.ts'
+import { superSweeperRatioSchemaSql } from './superSweeperRatioSchema.ts'
 
 // Run with `npm run db:tables`. Creates the empty legacy, sign-in, score, payout, average, and lane tables, the same ones
 // the Testcontainers tests use, on an empty LOCAL database. The lifecycle test (web/lifecycle) runs
@@ -25,6 +26,7 @@ const client = createDatabaseClient(databaseUrl)
 try {
   const statements = [
     ...legacySchemaSql,
+    ...superSweeperRatioSchemaSql(),
     ...authSchemaSql(),
     ...scoreSchemaSql(),
     ...payoutSchemaSql(),
@@ -39,7 +41,7 @@ try {
     await client.$executeRawUnsafe(statement) // NOSONAR: order matters
   }
   console.log(
-    `Created ${statements.length - forcedAdvancerSchemaSql().length - smartScholarshipSchemaSql().length} tables on ${describeDatabase(databaseUrl)}.`,
+    `Created ${statements.length - superSweeperRatioSchemaSql().length - forcedAdvancerSchemaSql().length - smartScholarshipSchemaSql().length} tables on ${describeDatabase(databaseUrl)}.`,
   )
 } finally {
   await client.$disconnect()

@@ -26,7 +26,7 @@ export function legacyRows(client: PrismaClient): LegacyRows {
       const id = crypto.randomUUID()
       await run(
         `INSERT INTO Tournaments
-           (Id, Name, Start, End, EntryFee, Games, FinalsRatio, CashRatio, SuperSweperCashRatio,
+           (Id, Name, Start, End, EntryFee, Games, FinalsRatio, CashRatio, SuperSweeperCashRatio,
             BowlingCenter, Completed)
          VALUES (?, ?, ?, ?, 50, 6, 7.0, 5.0, 4.0, 'Lanes', ?)`,
         id,

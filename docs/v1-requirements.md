@@ -54,7 +54,7 @@ Version numbers follow content, not a countdown. 0.10.0 is fine.
 - [ ] Compare app output with WinForms output on real tournament data (results, rankings, reports). Still open: squad, sweeper, at-large, seeding, and super sweeper results are built but not yet compared on real data.
 - [ ] Legacy sunset date set and a freeze date for the old app.
 - [ ] Rollback plan written.
-- [ ] Rename the misspelled `SuperSweeperCashRatio` column (legacy issue #101) after WinForms is off, and remove the mapping workaround in the API.
+- [x] Rename the misspelled `SuperSweperCashRatio` column (legacy issue #101) after WinForms is off, and remove the mapping workaround in the API (`api/prisma/super-sweeper-ratio-column.sql`).
 - [ ] One real tournament run end to end on the new app.
 - [x] Remove the Check API button from Home once the API reads the production database (D-29).
 - [ ] Deep links such as `/tournaments/abc` load on the GreenGeeks host (`.htaccess` rewrite, `base: '/'`). Check after the first deploy; the fallback is a hash router. See [deployment.md](deployment.md).
@@ -68,7 +68,7 @@ Review each open issue in [bowlingmegabucks/tournament-manager](https://github.c
 - [x] #122 Handicap on Seeding Report. Built as an HDCP column that shows when someone in the division has a handicap (D-92)
 - [ ] #113 Lane Assignment Sorting Options
 - [ ] #112 Registration Timestamp (database change; likely 1.x)
-- [ ] #101 Fix SuperSweeperCashRatio spelling on Tournament entity (bug; database change). **Rename the column right before the 1.0.0 release, once WinForms is sunset** (it needs the bad name). Until then the API maps the misspelled column to the correct name in code. The release checklist must include the rename.
+- [x] #101 Fix SuperSweeperCashRatio spelling on Tournament entity (bug; database change). Renamed by `api/prisma/super-sweeper-ratio-column.sql`; run it with the 1.0.0 deploy ([deployment.md](deployment.md)).
 - [ ] #97 Add/Update Unit Tests. Likely moot.
 - [ ] #94 Update Squad/Sweeper Info
 - [x] #92 DNF in Squad Result Report. Built as the "Did not finish" and "No show" sections (D-75). The owner is moving the issue to this repo

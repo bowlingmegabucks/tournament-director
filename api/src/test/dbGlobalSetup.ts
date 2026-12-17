@@ -8,6 +8,7 @@ import { forcedAdvancerSchemaSql } from './forcedAdvancerSchema.ts'
 import { payoutSchemaSql } from './payoutSchema.ts'
 import { scoreSchemaSql } from './scoreSchema.ts'
 import { smartScholarshipSchemaSql } from './smartScholarshipSchema.ts'
+import { superSweeperRatioSchemaSql } from './superSweeperRatioSchema.ts'
 import { laneSchemaSql } from './laneSchema.ts'
 import { legacySchemaSql } from './legacySchema.ts'
 
@@ -29,6 +30,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
   try {
     for (const statement of [
       ...legacySchemaSql,
+      ...superSweeperRatioSchemaSql(),
+      ...superSweeperRatioSchemaSql(),
       ...authSchemaSql(),
       ...scoreSchemaSql(),
       ...payoutSchemaSql(),

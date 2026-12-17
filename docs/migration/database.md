@@ -162,7 +162,7 @@ There is no "Any" value. The old `rewrite/DATABASE.md` listed `2 = Any`; the cod
 
 Handle each of these in the new repository layer.
 
-1. **Typo:** `Tournaments.SuperSweperCashRatio` (one "e"). Map it; do not rename without a migration.
+1. **Typo:** `Tournaments.SuperSweperCashRatio` (one "e") in the legacy schema. `api/prisma/super-sweeper-ratio-column.sql` renames it to `SuperSweeperCashRatio` (1.0.0).
 2. **`Complete` vs `Completed`:** squads use `Complete`, tournaments use `Completed`.
 3. **Empty string, not NULL.** Bowler text fields are `NOT NULL` and store `''` when absent. Read `''` as "none". Write `''`, never NULL.
 4. **Dates stored as datetime.** `Tournaments.Start`, `End`, and `Bowlers.DateOfBirth` are dates saved at midnight. `Squads.Date` is a real date and time (local time of the center; no time zone stored).

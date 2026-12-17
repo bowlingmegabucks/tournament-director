@@ -48,7 +48,7 @@ describe('Prisma tournament writer', () => {
     const [row] = await client.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT Name, DATE_FORMAT(Start, '%Y-%m-%d %H:%i:%s') AS Start,
               DATE_FORMAT(End, '%Y-%m-%d %H:%i:%s') AS End, EntryFee, Games, FinalsRatio, CashRatio,
-              SuperSweperCashRatio, BowlingCenter, Completed
+              SuperSweeperCashRatio, BowlingCenter, Completed
          FROM Tournaments WHERE Id = ?`,
       outcome.created.id,
     )
@@ -62,7 +62,7 @@ describe('Prisma tournament writer', () => {
     expect(Number(row?.['EntryFee'])).toBe(47.5)
     expect(Number(row?.['FinalsRatio'])).toBe(7.5)
     expect(Number(row?.['CashRatio'])).toBe(5)
-    expect(Number(row?.['SuperSweperCashRatio'])).toBe(4)
+    expect(Number(row?.['SuperSweeperCashRatio'])).toBe(4)
     expect(Number(row?.['Completed'])).toBe(0)
   })
 
@@ -157,7 +157,7 @@ describe('Prisma tournament writer', () => {
     const id = crypto.randomUUID()
     await client.$executeRawUnsafe(
       `INSERT INTO Tournaments
-         (Id, Name, Start, End, EntryFee, Games, FinalsRatio, CashRatio, SuperSweperCashRatio, BowlingCenter, Completed)
+         (Id, Name, Start, End, EntryFee, Games, FinalsRatio, CashRatio, SuperSweeperCashRatio, BowlingCenter, Completed)
        VALUES (?, 'Done', '2020-01-01', '2020-01-03', 50, 6, 7.0, 5.0, 4.0, 'Lanes', 1)`,
       id,
     )

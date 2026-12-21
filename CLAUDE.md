@@ -130,6 +130,7 @@ Details in [docs/api-standards.md](docs/api-standards.md).
 - `qs` override in `api/package.json`: same Stryker advisory as `web/`. Remove it in both places together.
 - `minimatch` and `glob` overrides in `api/package.json`: moderate advisories (GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4) through Testcontainers' `archiver`, and Stryker and ESLint. Dev-only. Remove them once those packages ship fixed ranges, then run `npm audit`.
 - `effect` override in `api/package.json`: Prisma's `@prisma/config` pins `effect` 3.20.0, which has a high ReDoS advisory (GHSA-7589-6fvf-x4pw) that fails the `npm audit --omit=dev` gate. The override forces 3.22.5 or newer. Remove it once Prisma ships a fixed pin, then run `npm audit`.
+- `mysql2` override in `api/package.json`: `prisma` and `better-auth` pull `mysql2` 3.24.4, which has a high SQL injection advisory (GHSA-f763-mv98-7rv9) that fails the `npm audit --omit=dev` gate. The override forces 3.27.0 or newer. Remove it once both ship a fixed version, then run `npm audit`.
 - `web/` keeps moderate `minimatch` advisories (dev-only). `eslint-plugin-jsx-a11y` needs `minimatch` 3 and breaks on 11, so an override cannot clear them. `npm audit fix --force` would downgrade ESLint to 4.0.0; do not run it. Revisit when the plugin supports ESLint 10.
 
 ## Code standards (summary)

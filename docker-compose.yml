@@ -5,7 +5,7 @@ name: tournament-director
 services:
   seq:
     container_name: tournament-director-seq
-    image: datalust/seq:2026.1
+    image: datalust/seq:2026.2.17959
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
